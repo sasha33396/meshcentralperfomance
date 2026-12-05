@@ -1,0 +1,14 @@
+{
+  "name": "MeshCentral Performance Monitor",
+  "shortName": "performance",
+  "version": "0.1.0",
+  "description": "Live Windows CPU and RAM monitoring over the existing MeshAgent connection.",
+  "hasAdminPanel": false,
+  "homepage": "https://github.com/OWNER/REPOSITORY",
+  "changelogUrl": "https://raw.githubusercontent.com/OWNER/REPOSITORY/v0.1.0/CHANGELOG.md",
+  "configUrl": "https://raw.githubusercontent.com/OWNER/REPOSITORY/v0.1.0/config.json",
+  "downloadUrl": "https://github.com/OWNER/REPOSITORY/archive/refs/tags/v0.1.0.zip",
+  "repository": { "type": "git", "url": "https://github.com/OWNER/REPOSITORY.git" },
+  "meshCentralCompat": ">=1.3.2",
+  "license": "Apache-2.0"
+}
