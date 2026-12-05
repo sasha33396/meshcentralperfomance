@@ -24,6 +24,10 @@ for (const [key, type] of Object.entries(required)) {
 if (conf.shortName !== 'performance' || conf.version !== require('../package.json').version ||
     conf.repository.type !== 'git' || typeof conf.repository.url !== 'string' ||
     !conf.downloadUrl.endsWith('/archive/refs/tags/v' + conf.version + '.zip')) throw new Error('Bad release metadata');
+const repo = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\.git$/.exec(conf.repository.url);
+if (!repo || conf.configUrl !== `https://raw.githubusercontent.com/${repo[1]}/${repo[2]}/main/config.json`) {
+    throw new Error('configUrl must be the stable main/config.json update feed');
+}
 // Match the front-end function serialization used by pluginHandler.prepExports.
 const obj = {};
 require('../views/client').attach(obj);

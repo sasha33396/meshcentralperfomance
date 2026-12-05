@@ -1,78 +1,51 @@
-# Development validation — 2026-12-05
+# Release 0.1.1 validation — 2026-12-05
 
-## Passed
+## Reproduced cause and before/after evidence
 
-| Check | Result and boundary |
-| --- | --- |
-| `npm.cmd run check` | JavaScript/JSON syntax, required loader manifest types, versioned archive URL, browser export syntax and agent syntax guard |
-| `npm.cmd test` | 19 unit tests; mocked sysinfo/sockets/rights, real plugin/monitor implementations; includes reload/disable cleanup |
-| `node scripts/build.js --allow-placeholder` | Local `dist/performance-0.1.0.zip`; explicit unpublished repository placeholders |
-| Real MeshCentral source contract | Installed container package is **1.3.2**; its actual `pluginHandler.js` accepted the manifest, instantiated the plugin, denied ordinary users by default, serialized browser exports, injected the MeshCore module, and extracted/loaded the ZIP with its actual `yauzl` dependency. Executed in a separate Node process and temporary directory, using fixture parent/session state. |
-| Headless Chrome offline fixture | 17 assertions: history/Canvas pixels/CPU tiles, pause/resume, interval, clear, tab DOM reconstruction, selected-tab gating, leave/return, node switch/late-response isolation, permission denial/data clearing, Russian account language, dark mode and no uncaught errors. Mock transport and metric data. Screenshot visually inspected. |
-| WSL `bash -n scripts/backup-wsl.sh` | Syntax valid; backup was not executed, so no production interruption occurred. |
-| `git diff --check` | No whitespace errors |
+The real 1.3.2 `pluginHandler.prepExports()` tab implementation was used in Chrome, with a preceding EventLog fixture. The device refresh order from `default.handlebars` was preserved: clear containers → plugin hooks → restore active subtab.
 
-Reproduce the source contract with a local MeshCentral installation:
+| Code | Points before | Points after | Spurious unsubscribe |
+| --- | ---: | ---: | ---: |
+| 0.1.0 baseline | 40 | 0 | 1 |
+| 0.1.1 fix | 40 | 40 | 0 |
+
+The synchronous visibility check in the old Performance hook ran before the host restored Performance. The resulting unsubscribe removed the last subscriber and its server history; the next empty history replaced the browser buffer. TTL/heartbeat were examined separately: 20-second leases renewed every five seconds do not explain this deterministic refresh-triggered reset. Expiry during asynchronous delivery could also be incorrectly labeled Denied; that secondary lifecycle bug is fixed and covered.
+
+## Executed checks
+
+- `npm test`: **35 passing regression/unit tests** with real client/monitor code and fixture DOM, clocks, sockets, rights and sysinfo. Includes ten simulated minutes with a refresh every minute, moving five-minute history, empty/duplicate snapshots, temporary DOM destruction, lease expiry/reconnect, pause/resume, two viewers, device/domain isolation, agent disconnect, denial, private clear, cache TTL/budgets, timer/listener cleanup, charts and release commands.
+- `npm run check`: JavaScript/JSON/agent syntax and release manifest invariants, including stable `configUrl` and fixed version archive.
+- `npm run build`: `dist/performance-0.1.1.zip`, with real repository URLs.
+- **34 Chrome assertions** over ten **virtual** browser minutes, using the real 1.3.2 exported tab functions: each minute retains history, about 100 points remain after filling, no spurious unsubscribe, real Canvas pixels, single point, tooltip, CPU bar widths, RU/EN and light/dark mode. Screenshot visually inspected. This is not a ten-minute wall-clock server/Windows memory soak.
+- Real installed **MeshCentral 1.3.2** source integration in a separate Node process: loader, default-denied permission, exported functions, host refresh ordering, MeshCore module injection and actual yauzl extraction from an in-memory ZIP. HTTP fixtures exercise actual `getPluginConfig`, `getPluginLatest` and installer URL selection: stable feed discovers 0.1.1; tag-pinned 0.1.0 does not; normal Upgrade selects the saved old archive; explicit `version_only` selects 0.1.1.
+- The archive-URL probes intentionally stop at HTTP 404 before installation; these are expected fixture responses, not failed release downloads. The plugin filesystem/database are in-memory fixtures. **No live server config, database, certificates, Docker settings, installed plugin or agents were changed.**
+- Published `v0.1.0` remains at `bcfa8b32b1183cda41df7b0e20861b817e72d3e8`; it was not moved.
+
+## Reproduce
 
 ```bash
-node scripts/source-integration.js /path/to/meshcentral dist/performance-0.1.0.zip
+npm test
+npm run check
+npm run build
+node scripts/source-integration.js /path/to/meshcentral dist/performance-0.1.1.zip
 ```
 
-The actual checked container path was `/opt/meshcentral/meshcentral`. Validation files were copied only to `/tmp/performance-validation-20261205` and temporary test directories. No active server files, settings, network, ports, certificates, database or agents were changed. The source contract uses the installed loader with fixture parent state; it is not an authenticated end-to-end installation test.
-
-Reproduce the browser fixture:
+For the existing container, PowerShell can stream the read-only runner without copying files:
 
 ```powershell
-node scripts/browser-fixture.js
+node scripts/source-integration.js --emit-runner dist/performance-0.1.1.zip | wsl -d Ubuntu -- docker exec -i meshcentral node
 ```
 
-Open `.research/browser-fixture.html` in Chrome, or use headless Chrome with `--virtual-time-budget=9000 --dump-dom` and inspect the JSON in `<pre id="result">`. It must contain 17 passed assertions and no `failed` field or errors. The generated fixture/screenshot are ignored by git and are not runtime resources.
+To generate a browser fixture with real upstream tab code, supply a local copy of the exact 1.3.2 `pluginHandler.js`:
 
-## Not executed / remaining acceptance
-
-- Download Plugin installation against the running server (no published repository/manifest yet, no authenticated administrator browser session supplied).
-- Real Windows PDH/GlobalMemoryStatusEx sampling through the two installed agents.
-- Real live graphs and lifecycle in an authenticated MeshCentral page, including its light theme and alternate UI layouts.
-- Two real simultaneous administrators, cross-subnet operation, actual agent disconnect/reconnect, revoked rights on the running server.
-- Live MeshCentral-EventLog coexistence; only its source conventions and the DOM reparse behavior were examined/tested.
-- A real long-duration server memory soak; the buffer bound was unit-tested with 100,000 samples.
-- Backup restore, live install/update/remove/rollback. Commands and acceptance steps are documented; no production state was restored.
-- GitHub push/publication: no `origin` remote exists; `OWNER/REPOSITORY` are explicit placeholders.
-
-The code includes an actual MeshAgent module and server transport integration, not only a UI mockup. The MVP implementation is present; live acceptance is pending and must not be inferred from these checks.
-
-## Created project files
-
-```text
-.github/workflows/ci.yml
-.gitattributes
-.gitignore
-ARCHITECTURE.md
-CHANGELOG.md
-LICENSE
-README.md
-README.ru.md
-config.json
-package.json
-performance.js
-lib/access.js
-lib/buffer.js
-lib/monitor.js
-lib/validation.js
-modules_meshcore/performance.js
-views/client.js
-scripts/backup-wsl.sh
-scripts/browser-fixture.js
-scripts/build.js
-scripts/check.js
-scripts/prepare-release.js
-scripts/source-integration.js
-tests/access.test.js
-tests/agent.test.js
-tests/lifecycle.test.js
-tests/monitor.test.js
-tests/validation.test.js
-docs/OPERATIONS.md
-docs/TESTING.md
-docs/VALIDATION.md
+```bash
+node scripts/browser-fixture.js /path/to/meshcentral/pluginHandler.js
 ```
+
+Open `.research/browser-fixture.html`, or run headless Chrome with `--virtual-time-budget=630000 --dump-dom`. The result element must contain 34 passing assertions and no failure/errors. Without an upstream path the fixture uses a reduced tab adapter; the source contract still checks the installed loader separately. Generated browser files/screenshots are ignored by git.
+
+## Live acceptance boundary
+
+The user reports that **0.1.0** was installed successfully and sampled real CPU/RAM/logical processors on the working 1.3.2 server. Version **0.1.1 was not installed or exercised against those live agents during this development turn**, because modifying the working server/DB/Docker/agents requires separate authorization. The tests above are not represented as a live deployment or live EventLog acceptance.
+
+After the administrator installs 0.1.1, run the two-PC checklist in `TESTING.md`, including ten wall-clock minutes, both administrators, real agent interruptions, revoked rights, EventLog coexistence and a longer memory soak. Backup/restore, live migration/update/rollback and alternate UI layouts remain administrator acceptance tasks.

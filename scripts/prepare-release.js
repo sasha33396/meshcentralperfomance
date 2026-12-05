@@ -10,10 +10,12 @@ const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+)\/([\w.-]+?
 if (!match || /^(OWNER|REPOSITORY)$/i.test(match[1]) || /^(OWNER|REPOSITORY)$/i.test(match[2])) throw new Error('Supply the real GitHub repository URL');
 const [owner, name] = match.slice(1);
 const conf = JSON.parse(fs.readFileSync('config.json', 'utf8'));
+conf.version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+if (!/^\d+\.\d+\.\d+$/.test(conf.version)) throw new Error('Release version must be semver without a prefix');
 const tag = 'v' + conf.version;
 const base = `https://github.com/${owner}/${name}`;
-const raw = `https://raw.githubusercontent.com/${owner}/${name}/${tag}`;
-Object.assign(conf, { homepage: base, changelogUrl: raw + '/CHANGELOG.md', configUrl: raw + '/config.json',
+Object.assign(conf, { homepage: base, changelogUrl: base + '/blob/main/CHANGELOG.md',
+    configUrl: `https://raw.githubusercontent.com/${owner}/${name}/main/config.json`,
     downloadUrl: base + `/archive/refs/tags/${tag}.zip`, repository: { type: 'git', url: base + '.git' } });
 fs.writeFileSync('config.json', JSON.stringify(conf, null, 2) + '\n');
 console.log('Manifest prepared for ' + base + ' at ' + tag + '. Commit before tagging.');

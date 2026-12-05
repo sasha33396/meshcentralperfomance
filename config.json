@@ -1,13 +1,13 @@
 {
   "name": "MeshCentral Performance Monitor",
   "shortName": "performance",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Live Windows CPU and RAM monitoring over the existing MeshAgent connection.",
   "hasAdminPanel": false,
   "homepage": "https://github.com/sasha33396/meshcentralperfomance",
-  "changelogUrl": "https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/v0.1.0/CHANGELOG.md",
-  "configUrl": "https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/v0.1.0/config.json",
-  "downloadUrl": "https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.0.zip",
+  "changelogUrl": "https://github.com/sasha33396/meshcentralperfomance/blob/main/CHANGELOG.md",
+  "configUrl": "https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/main/config.json",
+  "downloadUrl": "https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.1.zip",
   "repository": {
     "type": "git",
     "url": "https://github.com/sasha33396/meshcentralperfomance.git"
