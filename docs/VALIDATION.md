@@ -1,5 +1,11 @@
 # MeshCentral Performance Monitor validation
 
+## Public release acceptance
+
+The GitHub Actions release jobs published versioned assets and advanced the permanent feed only after verifying the downloads. In a separate HTTPS MeshCentral 1.3.2 instance, the browser completed Disable, Delete, Download, Install and Reload using the public feed and ZIP. A subsequent click on the native **Upgrade** button installed public release 0.2.3 over 0.2.1 through the permanent ZIP URL. The registration ID stayed the same and the installed version persisted after refreshing the page. The raw CDN still advertised 0.2.2 while the latest asset already pointed to 0.2.3. No server restart was used during the browser upgrade.
+
+The 0.2.2 attempt on this test bind mount exposed a MeshCentral extraction race. Its loader read the final manifest before the output stream had finished writing. Starting the 0.2.3 archive with the manifest allowed the native installer to read and persist the new registration metadata on the same mount. This validation is separate from collecting Disk & Network telemetry on live endpoints.
+
 ## 0.2.1 manager upgrade
 
 The browser used a separate HTTPS MeshCentral 1.3.2 instance with a fresh database and an isolated administrator account. The localhost release fixture served the same permanent manifest URL for both versions and redirected the permanent ZIP URL to the selected version. The native manager installed fixture 0.2.1. After advancing the fixture to 0.2.2, **My Server → Plugins → Upgrade** installed 0.2.2, retained the same registration ID and displayed 0.2.2 on a fresh page load. The test did not require a server restart. A separate unit test replaces installed files in place and verifies that the cached entry factory starts the new implementation and closes the old monitor.

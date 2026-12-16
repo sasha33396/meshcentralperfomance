@@ -17,6 +17,8 @@ Open **My Server → Plugins** as a full administrator. Record any custom Perfor
 
 Open **My Server → Plugins**, select **Upgrade** on the Performance entry and confirm. Refresh the browser to load the updated interface if it still shows the old view. The archived bootstrap reloads the Performance server implementation in the same process, so regular upgrades require no console, checkout, Node commands or server restart.
 
+GitHub serves manifests through a cache. After a release the manager can briefly show an earlier version while the permanent ZIP URL already serves the latest release. Reopen Plugins after the cache refreshes if the new version is not yet listed.
+
 When a release changes the agent module, MeshCentral rebuilds its default MeshCore during installation. A connected test PC can receive it via **Console → Change Core → Upload default server core**, or receive the current default on reconnect. Use **Refresh Agent Cores** in the manager if an administrator intends to update all agents in scope.
 
 ## Rollback through the manager
