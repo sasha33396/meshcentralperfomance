@@ -10,7 +10,8 @@ if (/OWNER|REPOSITORY/.test(JSON.stringify(config)) && !process.argv.includes('-
 fs.mkdirSync('dist', { recursive: true });
 // Different install URL for manually reinstalling a specific release from the manager.
 // The config inside the ZIP keeps the permanent URLs and re-registers the update feed.
-const historical = { ...config, downloadUrl: config.homepage + '/releases/download/v' + config.version + '/performance.zip' };
+const historicalUrl = new URL('versions/v' + config.version + '/performance.zip', config.configUrl).href;
+const historical = { ...config, downloadUrl: historicalUrl };
 fs.writeFileSync('dist/install.json', JSON.stringify(historical, null, 2) + '\n');
 const files = ['release-config.json', 'package.json', 'performance.js', 'lib', 'modules_meshcore', 'views', 'tests', 'LICENSE',
     'README.md', 'README.ru.md', 'ARCHITECTURE.md', 'CHANGELOG.md', 'docs', 'scripts'];

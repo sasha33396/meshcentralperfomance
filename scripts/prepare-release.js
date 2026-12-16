@@ -16,6 +16,7 @@ const tag = 'v' + conf.version;
 const base = `https://github.com/${owner}/${name}`;
 Object.assign(conf, { homepage: base, changelogUrl: base + '/blob/main/CHANGELOG.md',
     configUrl: `https://raw.githubusercontent.com/${owner}/${name}/plugin-feed/config.json`,
-    downloadUrl: base + '/releases/latest/download/performance.zip', repository: { type: 'git', url: base + '.git' } });
+    downloadUrl: `https://raw.githubusercontent.com/${owner}/${name}/plugin-feed/performance.zip`,
+    repository: { type: 'git', url: base + '.git' } });
 fs.writeFileSync('release-config.json', JSON.stringify(conf, null, 2) + '\n');
 console.log('Manifest prepared for ' + base + ' at ' + tag + '. Commit before tagging.');

@@ -60,7 +60,7 @@ Registration now schedules a single cancellable deferred visibility check. The s
 
 ## Release feed
 
-`getPluginLatest()` requests the stored `configUrl` and matches the returned URL to that registration. The permanent feed is `plugin-feed/config.json`. The manager sends `installplugin` with `version_only: false`, so `installPlugin()` follows the existing registered `downloadUrl` to `releases/latest/download/performance.zip`. GitHub Actions advances the feed only after downloading and comparing the published assets. Each release has its own ZIP and pinned reinstall manifest.
+`getPluginLatest()` requests the stored `configUrl` and matches the returned URL to that registration. The permanent feed is `plugin-feed/config.json`. The manager sends `installplugin` with `version_only: false`, and `installPlugin()` uses the stored `downloadUrl`. It passes only the pathname when following redirects, so signed URLs that rely on query parameters are unreliable on 1.3.2. The permanent ZIP is served directly from `plugin-feed/performance.zip`. GitHub Actions verifies the release assets and publishes the manifest and ZIP together, with versioned copies for reinstall and rollback.
 
 MeshCentral's native installer requires a cached entry module when upgrading in place. The small `performance.js` bootstrap discards only this plugin's config, `lib` and `views` from the Node cache before loading the new implementation. The factory closes the previous monitor. The one-time migration uses the manager's Disable, Delete, Download, Install and Reload controls to clear an older cached factory and store both permanent URLs. Later upgrades use Upgrade alone. See [operations](docs/OPERATIONS.md).
 

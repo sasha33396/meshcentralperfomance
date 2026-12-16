@@ -16,7 +16,7 @@ test('prepare-release keeps both registered URLs stable across package versions'
             const config = JSON.parse(fs.readFileSync(path.join(temp, 'release-config.json'), 'utf8'));
             assert.equal(config.version, '0.1.1');
             assert.equal(config.configUrl, 'https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/plugin-feed/config.json');
-            assert.equal(config.downloadUrl, 'https://github.com/sasha33396/meshcentralperfomance/releases/latest/download/performance.zip');
+            assert.equal(config.downloadUrl, 'https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/plugin-feed/performance.zip');
         }
         fs.writeFileSync(path.join(temp, 'package.json'), JSON.stringify({ version: '0.1.2' }));
         cp.execFileSync(process.execPath, [script, 'https://github.com/sasha33396/meshcentralperfomance'], { cwd: temp });

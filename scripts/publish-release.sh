@@ -53,21 +53,28 @@ verify_download() {
 release="https://github.com/$repo/releases"
 verify_download "$release/download/$tag/performance.zip" "$temp/performance.zip"
 verify_download "$release/download/$tag/install.json" "$temp/install.json"
-verify_download "$release/latest/download/performance.zip" "$temp/performance.zip"
-
-if [[ -n "$parent" ]] && git show "$parent:config.json" | cmp -s - release-config.json; then
-    exit 0
-fi
-# Keep raw historical manifests alongside the feed. MeshCentral 1.3.2 follows
-# redirects for ZIP downloads but requires a direct HTTP response for manifests.
+# Publish the manifest and its verified ZIP together. Keep GitHub Releases as
+# versioned mirrors; MeshCentral 1.3.2 drops the query on archive redirects.
 export GIT_INDEX_FILE="$temp/feed-index"
 if [[ -n "$parent" ]]; then git read-tree "$parent"; else git read-tree --empty; fi
 git update-index --add --cacheinfo "100644,$(git hash-object -w release-config.json),config.json"
 git update-index --add --cacheinfo "100644,$(git hash-object -w "$temp/install.json"),versions/$tag/config.json"
+archive_blob="$(git hash-object -w "$temp/performance.zip")"
+git update-index --add --cacheinfo "100644,$archive_blob,performance.zip"
+git update-index --add --cacheinfo "100644,$archive_blob,versions/$tag/performance.zip"
 tree="$(git write-tree)"
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 parents=()
 if [[ -n "$parent" ]]; then parents=(-p "$parent"); fi
-commit="$(git commit-tree "$tree" "${parents[@]}" -m "Publish Performance Monitor $version")"
-git push origin "$commit:$feed"
+if [[ -n "$parent" && "$tree" = "$(git rev-parse "$parent^{tree}")" ]]; then
+    commit="$parent"
+else
+    commit="$(git commit-tree "$tree" "${parents[@]}" -m "Publish Performance Monitor $version")"
+    git push origin "$commit:$feed"
+fi
+
+raw="https://raw.githubusercontent.com/$repo/$commit"
+verify_download "$raw/config.json" release-config.json
+verify_download "$raw/performance.zip" "$temp/performance.zip"
+verify_download "$raw/versions/$tag/performance.zip" "$temp/performance.zip"

@@ -25,8 +25,8 @@ if (conf.shortName !== 'performance' || conf.version !== require('../package.jso
     conf.repository.type !== 'git' || typeof conf.repository.url !== 'string') throw new Error('Bad release metadata');
 const repo = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\.git$/.exec(conf.repository.url);
 if (!repo || conf.configUrl !== `https://raw.githubusercontent.com/${repo[1]}/${repo[2]}/plugin-feed/config.json` ||
-    conf.downloadUrl !== `https://github.com/${repo[1]}/${repo[2]}/releases/latest/download/performance.zip`) {
-    throw new Error('Manifest must use the permanent plugin feed and release asset URLs');
+    conf.downloadUrl !== `https://raw.githubusercontent.com/${repo[1]}/${repo[2]}/plugin-feed/performance.zip`) {
+    throw new Error('Manifest must use the permanent direct plugin feed and ZIP URLs');
 }
 // Match the front-end function serialization used by pluginHandler.prepExports.
 const obj = {};

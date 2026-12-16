@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 — Direct plugin downloads
+
+- Serve the archive directly from the plugin feed to avoid signed GitHub Release redirects in MeshCentral 1.3.2. Publish the verified ZIP and the manifest in one Git commit and retain a direct, versioned ZIP for rollback.
+
 ## 0.2.3 — Installer archive order
 
 - Write the installed manifest before runtime files and documentation so MeshCentral 1.3.2 can read it after extraction on slower volumes.
