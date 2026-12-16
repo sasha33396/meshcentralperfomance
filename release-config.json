@@ -1,7 +1,7 @@
 {
   "name": "MeshCentral Performance Monitor",
   "shortName": "performance",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Live Windows CPU and RAM monitoring over the existing MeshAgent connection.",
   "hasAdminPanel": false,
   "homepage": "https://github.com/sasha33396/meshcentralperfomance",

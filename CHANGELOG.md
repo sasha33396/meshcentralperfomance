@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — Browser startup
+
+- Fall back to the page language while MeshCentral is still loading the user profile. This prevents a null profile from interrupting the Performance startup hook.
+
 ## 0.2.1 — Manager upgrades
 
 - Publish a single permanent manifest and a permanent GitHub latest-release ZIP URL for MeshCentral's native Upgrade action.

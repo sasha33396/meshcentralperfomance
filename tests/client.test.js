@@ -70,6 +70,7 @@ test('bootstrap, single-point charts, fills, tooltip, CPU meter and themes', () 
     assert.equal(s.cards.cpu.tooltip.hidden, false); assert.ok(s.cards.cpu.tooltip.textContent.includes('20.0%'));
     f.env.document.body.classList.add('night'); f.advance(1000); assert.equal(s.mounted.hasAttribute('data-dark'), true);
     f.env.document.body.classList.remove('night'); f.advance(1000); assert.equal(s.mounted.hasAttribute('data-dark'), false);
+    f.env.userinfo = null;
     for (let i = 0; i < 10; i++) { f.api.onWebUIStartupEnd(); f.api.onDeviceRefreshEnd(); f.advance(10); }
     s = f.api.state; assert.equal(s.data.length, 1); assert.equal(f.intervals(), 1); assert.equal(f.listeners(), 2);
     f.env.window.__meshPerformanceCleanup(); assert.equal(f.timers.size, 0); assert.equal(f.listeners(), 0);

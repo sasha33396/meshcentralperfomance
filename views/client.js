@@ -7,7 +7,7 @@ module.exports.attach = function (obj) {
         if (window.__meshPerformanceCleanup) window.__meshPerformanceCleanup();
         api.debug = false;
         function debug(event, info) { if (api.debug) console.debug('[performance]', event, info || {}); }
-        var locale = typeof userinfo !== 'undefined' && userinfo.lang && userinfo.lang !== '*' ? userinfo.lang :
+        var locale = typeof userinfo !== 'undefined' && userinfo && userinfo.lang && userinfo.lang !== '*' ? userinfo.lang :
             (document.documentElement.lang || navigator.language);
         var ru = /^ru/i.test(locale);
         var words = ru ? {

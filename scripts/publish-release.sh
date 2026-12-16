@@ -39,8 +39,16 @@ if [[ "$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)" = 
 fi
 
 verify_download() {
-    curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 3 --max-time 30 "$1" -o "$temp/download"
-    cmp "$2" "$temp/download"
+    local url="$1" expected="$2" attempt
+    for attempt in {1..20}; do
+        if curl --fail --silent --show-error --location --max-time 30 "$url" -o "$temp/download" &&
+            cmp -s "$expected" "$temp/download"; then
+            return 0
+        fi
+        sleep 6
+    done
+    echo "The published download did not match the built asset: $url" >&2
+    return 1
 }
 release="https://github.com/$repo/releases"
 verify_download "$release/download/$tag/performance.zip" "$temp/performance.zip"
