@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — Manager upgrades
+
+- Publish a single permanent manifest and a permanent GitHub latest-release ZIP URL for MeshCentral's native Upgrade action.
+- GitHub Actions assembles and verifies the public ZIP before updating the manifest, while preserving per-version rollback assets.
+- Reload Performance server code during a native upgrade on MeshCentral 1.3.2.
+
 ## 0.2.0 — Disk & Network — 2026-12-16
 
 - Experimental Windows disk, fixed-volume and per-interface network monitoring through the existing MeshAgent sample flow.

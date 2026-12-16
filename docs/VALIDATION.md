@@ -1,4 +1,10 @@
-# Release 0.1.1 validation — 2026-12-05
+# MeshCentral Performance Monitor validation
+
+## 0.2.1 manager upgrade
+
+The browser used a separate HTTPS MeshCentral 1.3.2 instance with a fresh database and an isolated administrator account. The localhost release fixture served the same permanent manifest URL for both versions and redirected the permanent ZIP URL to the selected version. The native manager installed fixture 0.2.1. After advancing the fixture to 0.2.2, **My Server → Plugins → Upgrade** installed 0.2.2, retained the same registration ID and displayed 0.2.2 on a fresh page load. The test did not require a server restart. A separate unit test replaces installed files in place and verifies that the cached entry factory starts the new implementation and closes the old monitor.
+
+The fixture exercises the real manager and installer without installing anything on the working server. It validates release delivery, independent of Windows Disk & Network collector acceptance.
 
 ## 0.2.0 Disk & Network · 2026-12-16
 

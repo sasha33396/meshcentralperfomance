@@ -1,24 +1,15 @@
 'use strict';
+const path = require('node:path');
+
+// MeshCentral 1.3.2 calls the cached factory after replacing files during Upgrade.
+// Keep this bootstrap stable. Reload only application modules owned by this plugin.
 module.exports.performance = function (parent) {
-    const Monitor = require('./lib/monitor');
-    if (parent._performanceMonitor) parent._performanceMonitor.close();
-    const obj = {};
-    const monitor = new Monitor(parent);
-    monitor.owner = obj;
-    parent._performanceMonitor = monitor;
-    obj.server_startup = function () {
-        if (typeof parent.registerPermissions === 'function') parent.registerPermissions('performance', {
-            can_view: { title: 'Performance: view', desc: 'View live CPU and RAM for accessible devices', default: 'denied' }
-        });
-    };
-    obj.server_startup();
-    obj.serveraction = function (command, context, webserver) {
-        if (!command || !context || command.plugin !== 'performance') return;
-        const work = context.user ? monitor.request(command, context, webserver) : monitor.result(command, context, webserver);
-        work.catch(() => {});
-    };
-    obj.exports = ['onWebUIStartupEnd', 'onDeviceRefreshEnd', 'receive', '_pluginPermissions'];
-    obj._pluginPermissions = function () { return { can_view: 'Performance: view CPU and RAM' }; };
-    require('./views/client').attach(obj);
-    return obj;
+    delete require.cache[require.resolve('./config.json')];
+    for (const dir of ['lib', 'views']) {
+        const prefix = path.join(__dirname, dir) + path.sep;
+        for (const file of Object.keys(require.cache)) {
+            if (file.startsWith(prefix)) delete require.cache[file];
+        }
+    }
+    return require('./lib/plugin').performance(parent);
 };

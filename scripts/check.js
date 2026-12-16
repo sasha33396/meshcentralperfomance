@@ -14,7 +14,7 @@ function walk(dir) {
     }
 }
 walk(root);
-const conf = require('../config.json');
+const conf = require('../release-config.json');
 const required = { name: 'string', shortName: 'string', version: 'string', description: 'string',
     hasAdminPanel: 'boolean', homepage: 'string', changelogUrl: 'string', configUrl: 'string',
     repository: 'object', meshCentralCompat: 'string', downloadUrl: 'string' };
@@ -22,11 +22,11 @@ for (const [key, type] of Object.entries(required)) {
     if (typeof conf[key] !== type) throw new Error('Bad manifest field: ' + key);
 }
 if (conf.shortName !== 'performance' || conf.version !== require('../package.json').version ||
-    conf.repository.type !== 'git' || typeof conf.repository.url !== 'string' ||
-    !conf.downloadUrl.endsWith('/archive/refs/tags/v' + conf.version + '.zip')) throw new Error('Bad release metadata');
+    conf.repository.type !== 'git' || typeof conf.repository.url !== 'string') throw new Error('Bad release metadata');
 const repo = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\.git$/.exec(conf.repository.url);
-if (!repo || conf.configUrl !== `https://raw.githubusercontent.com/${repo[1]}/${repo[2]}/main/config.json`) {
-    throw new Error('configUrl must be the stable main/config.json update feed');
+if (!repo || conf.configUrl !== `https://raw.githubusercontent.com/${repo[1]}/${repo[2]}/plugin-feed/config.json` ||
+    conf.downloadUrl !== `https://github.com/${repo[1]}/${repo[2]}/releases/latest/download/performance.zip`) {
+    throw new Error('Manifest must use the permanent plugin feed and release asset URLs');
 }
 // Match the front-end function serialization used by pluginHandler.prepExports.
 const obj = {};

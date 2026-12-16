@@ -3,12 +3,16 @@ const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 cp.execFileSync(process.execPath, ['scripts/check.js'], { stdio: 'inherit' });
-const config = require('../config.json');
+const config = require('../release-config.json');
 if (/OWNER|REPOSITORY/.test(JSON.stringify(config)) && !process.argv.includes('--allow-placeholder')) {
     throw new Error('Unpublished repository. Run prepare-release.js first, or use --allow-placeholder for a local test ZIP.');
 }
 fs.mkdirSync('dist', { recursive: true });
-const files = ['config.json', 'package.json', 'performance.js', 'lib', 'modules_meshcore', 'views', 'tests', 'LICENSE',
+// Different install URL for manually reinstalling a specific release from the manager.
+// The config inside the ZIP keeps the permanent URLs and re-registers the update feed.
+const historical = { ...config, downloadUrl: config.homepage + '/releases/download/v' + config.version + '/performance.zip' };
+fs.writeFileSync('dist/install.json', JSON.stringify(historical, null, 2) + '\n');
+const files = ['release-config.json', 'package.json', 'performance.js', 'lib', 'modules_meshcore', 'views', 'tests', 'LICENSE',
     'README.md', 'README.ru.md', 'ARCHITECTURE.md', 'CHANGELOG.md', 'docs', 'scripts'];
 // MeshCentral removes the first ZIP path component. Include exactly one root directory.
 const rootName = 'MeshCentral-Performance-' + config.version;
@@ -22,6 +26,7 @@ function collect(relative) {
 }
 entries.push({ name: rootName + '/', data: Buffer.alloc(0) });
 files.forEach(collect);
+entries.push({ name: rootName + '/config.json', data: fs.readFileSync('release-config.json') });
 // Standard ZIP STORE format, no build-time dependencies.
 function crc32(data) {
     let crc = 0xFFFFFFFF;

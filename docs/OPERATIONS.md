@@ -1,108 +1,36 @@
-# Operations: MeshCentral 1.3.2 / WSL
+# Installation, upgrade and rollback in MeshCentral 1.3.2
 
-## Experimental 0.2.0 on one Windows PC
+## One-time migration to the permanent feed
 
-The stable manifest on main remains on 0.1.1. For a clean test registration paste this versioned URL into **My Server → Plugins → Download Plugin**, then Install:
+Open **My Server → Plugins** as a full administrator. Record any custom Performance permissions before replacing the registration.
+
+1. Select **Disable** for the old Performance installation, then **Delete** its disabled entry. Confirm each dialog. Skip this step on a new installation.
+2. Select **Download Plugin** and paste the published manifest:
+
+   ```text
+   https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/plugin-feed/config.json
+   ```
+
+3. Select **Install** and wait for the installed version. For a migrated registration, select **Reload** once on the new Performance entry and refresh the browser. MeshCentral 1.3.2 may still hold the old entry module in memory after Delete and Install. **Reload** clears that cache through the manager. Verify any custom permissions.
+
+## Regular upgrades
+
+Open **My Server → Plugins**, select **Upgrade** on the Performance entry and confirm. Refresh the browser to load the updated interface if it still shows the old view. The archived bootstrap reloads the Performance server implementation in the same process, so regular upgrades require no console, checkout, Node commands or server restart.
+
+When a release changes the agent module, MeshCentral rebuilds its default MeshCore during installation. A connected test PC can receive it via **Console → Change Core → Upload default server core**, or receive the current default on reconnect. Use **Refresh Agent Cores** in the manager if an administrator intends to update all agents in scope.
+
+## Rollback through the manager
+
+MeshCentral 1.3.2 hides the Downgrade action in this UI. To roll back, **Disable → Delete** the Performance entry and use **Download Plugin** with its pinned raw manifest. Then **Install → Reload** and refresh. Record/recheck any custom permissions. For example, the pinned 0.2.1 manifest is:
 
 ```text
-https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/v0.2.0/config.json
+https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/plugin-feed/versions/v0.2.1/config.json
 ```
 
-For an existing registration, keep its ID and permissions. From WSL in the project checkout, get the test version's migration command:
+The pinned manifest downloads that release's own ZIP. Its embedded manifest restores the permanent URLs for future upgrades. Applying Upgrade again will install the latest published version. Use the raw manifest URL in the manager because 1.3.2 follows redirects for archives only. Releases preceding the new pipeline retain their tag archives and versioned manifests. A rollback to a pre-migration version requires the one-time migration again for future normal upgrades.
 
-```bash
-git fetch origin tag v0.2.0
-perf_release_dir=$(mktemp -d)
-git show v0.2.0:scripts/upgrade-command.js > "$perf_release_dir/upgrade-command.js"
-git show v0.2.0:config.json > "$perf_release_dir/config.json"
-node "$perf_release_dir/upgrade-command.js"
-```
+## How releases are published
 
-Run the printed command in the authenticated **My Server → Plugins** page console. The native 1.3.2 `version_only` action selects the fixed 0.2.0 archive. Refresh browser and restart MeshCentral in the approved maintenance window to reload server modules. Update only the selected Windows test PC using **Console → Change Core → Upload default server core**. The server serves the new default core to compatible agents during normal reconnects, so use a separate test MeshCentral instance if other agents must remain on their current core.
+Tag a commit whose package and `release-config.json` both contain the release version. GitHub Actions tests and builds it, stages `performance.zip` and the rollback manifest in a draft release, publishes the release, and verifies public downloads against the built bytes. Only then does it push the new `config.json` to `plugin-feed`. The branch contains generated manifests for one release channel. The old `main/config.json` remains frozen for older registrations until they are migrated. Every GitHub release retains its separately addressable assets.
 
-Roll back using the same action with name `0.1.1` and archive `https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.1.zip`. Restart and reload the default core on the test PC and on any other PC that received the test core. This rollback only touches the plugin through its registration and the default core. Backup and restart instructions are below. The development checks did not perform these maintenance operations.
-
-Run shell commands in WSL Ubuntu. Existing installation: `/opt/meshcentral`, container `meshcentral`, UI `https://mesh.test:8443`. The instructions below are for an administrator's maintenance window; development did **not** execute backup, restart, installation, database edits or agent/core updates against the working server.
-
-## Backup before update
-
-```bash
-cd /mnt/c/Users/a.lifanov/Documents/MeshCentral-Performance
-git pull --ff-only origin main
-bash scripts/backup-wsl.sh
-```
-
-The backup briefly stops/starts the container to copy data/files/web consistently, validates the tar listing, and protects the archive with restrictive permissions. Save the printed path. It does not rewrite configuration, certificates or network settings. Back up the Compose file/`.env` privately using their actual existing names; use a separate consistent backup procedure for any external database. A tar-list check does not prove a restore.
-
-## URLs
-
-```bash
-MANIFEST='https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/main/config.json'
-SNAPSHOT='https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/v0.1.1/config.json'
-ARCHIVE='https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.1.zip'
-curl --fail --location "$MANIFEST"
-curl --fail --location --head "$ARCHIVE"
-```
-
-Use `MANIFEST` for **My Server → Plugins → Download Plugin**. It is intentionally updated on main. The archive is always fixed to a concrete version; no manager download uses a main-branch archive. `SNAPSHOT` is the release-specific installation manifest, whose internal `configUrl` still points to the stable feed.
-
-## Existing 0.1.0 → 0.1.1 (recommended: retain registration)
-
-MeshCentral 1.3.2 reads each installed registration's `configUrl` during `getPluginLatest()`. A tag-pinned 0.1.0 URL always returns 0.1.0 and cannot announce an update. Separately, `installPlugin()` uses the registration's saved `downloadUrl`; the normal Upgrade action can therefore reinstall the old archive even after a newer version is discovered.
-
-Use the native `version_only` action to select the fixed archive explicitly. Open **My Server → Plugins** as a full administrator so `installedPluginList` is populated. In the developer console of that authenticated MeshCentral page, run:
-
-```javascript
-(() => {
-  const matches = installedPluginList.filter(p => p.shortName === 'performance');
-  if (matches.length !== 1) throw new Error('Expected exactly one Performance registration');
-  meshserver.send({ action: 'installplugin', id: matches[0]._id,
-    version_only: { name: '0.1.1', url: 'https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.1.zip' } });
-})();
-```
-
-The same release-specific command is generated by `node scripts/upgrade-command.js` (run with your installed Node, including from Windows). It does not send anything itself.
-
-MeshCentral installs the exact archive and reads its `config.json` to update registration metadata, including `version`, stable `configUrl` and fixed `downloadUrl`. Existing registration identity and permission records are preserved; no direct database edit or host patch is needed. Wait for installation to finish, then, in the chosen maintenance window:
-
-```bash
-cd /opt/meshcentral
-docker restart meshcentral
-docker logs --since 2m --tail 100 meshcentral
-```
-
-Hard-refresh the browser and verify installed version 0.1.1. Do not rely on a hot require of overwritten server files: restarting loads all updated modules cleanly. The 0.1.1 agent module is unchanged, so working agents need no forced core redistribution or reinstall.
-
-Alternative using only manager controls: back up, Disable/Delete **only Performance**, Download Plugin using `MANIFEST`, then install, restart and refresh. Recheck permissions. Never remove devices, agents or EventLog. Use the registration-preserving method above if retaining registration identity is important.
-
-## Subsequent upgrades
-
-The stable feed enables update **discovery**. On this MeshCentral version, use the new release's `scripts/upgrade-command.js` output or its documented native `version_only` action for reliable archive selection. Back up, install, restart and hard-refresh in a maintenance window. Never move or overwrite published tags. If a future MeshCentral fixes the stored-download-URL behavior, its UI Upgrade path needs separate verification.
-
-## New installation / MeshCore
-
-Download Plugin → `MANIFEST` → Install. Ordinary users need native device/domain access plus an explicit **performance → can_view** grant. Plugin support is already enabled on the existing server; this update does not require configuration changes.
-
-For a new installation where an agent has not yet received the module: device **Console → Change Core → Upload default server core**. This native action rebuilds/sends MeshCore over the existing connection; it does not reinstall the MeshAgent binary. It briefly interrupts active agent sessions. Install builds the server core but does not force it to every already-connected agent; reconnect also negotiates the current core hash. Do not select Clear/Recovery/Tiny/Custom core for installation.
-
-## Disable, remove, rollback
-
-Disable/Remove only Performance through My Server → Plugins. In your maintenance window, restart and refresh. If fully removing the module from existing agents is required, upload default server core to those devices after disabling. There is no metric database to delete; cache is in memory only. Saved native permission records may remain and can be managed through native controls.
-
-To roll back to the untouched published **0.1.0**, use the same registration-preserving native action, changing `name` to `0.1.0` and `url` to `https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.0.zip`, then:
-
-```bash
-cd /opt/meshcentral
-docker restart meshcentral
-docker logs --since 2m --tail 100 meshcentral
-```
-
-Hard-refresh. Rolling back also restores the old tag-pinned manifest behavior; a later upgrade needs the one-time migration again. Rollback does not require restoring the whole MeshCentral database. Do not restore an old snapshot merely to roll back this plugin: that would overwrite unrelated later server changes.
-
-## Diagnostics
-
-In the authorized browser console: `pluginHandler.performance.debug = true`; turn it off with false. Server-side debug is controlled by `MESHCENTRAL_PERFORMANCE_DEBUG=1` in the process environment; changing that environment/restarting is an administrator action, not performed by development. Logs contain event names, reasons and counts only.
-
-Expected at a 3-second interval: about 100 samples after five minutes, moving continuously. Inspect debug around each card refresh: `dom-recreated` may occur; `unsubscribe` should not occur just because the same device card was rebuilt. A real switch/pause/hide does unsubscribe. Idle device buffers expire over five minutes, without additional polling. Cache eviction under its global budget can reduce retained history, but does not reset browser history.
-
-For Denied, verify native rights and `performance.can_view`. For missing data on a new install, verify default MeshCore readiness. For collection errors, check clock synchronization (five-minute tolerance) and Windows CPU counter health. Real agent disconnects show Offline; control-connection recovery shows Reconnecting and resubscribes without discarding history.
+If publication stalls, inspect the **Publish plugin** Actions run and retry against the same tag. The workflow retains uploaded assets and checks their contents before updating the feed. Keep published tags and assets immutable.

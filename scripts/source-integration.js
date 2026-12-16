@@ -16,8 +16,12 @@ async function integration(payload) {
             const module = { exports: {} }; cache[filename] = module;
             if (!files[filename]) throw new Error('Missing virtual module: ' + filename);
             const code = Buffer.from(files[filename], 'base64').toString('utf8');
-            const localRequire = name => name.startsWith('.') ? load(path.posix.normalize(path.posix.join(path.posix.dirname(filename), name)) + '.js') : require(name);
-            vm.runInThisContext('(function(require,module,exports){' + code + '\n})', { filename })(localRequire, module, module.exports);
+            if (filename.endsWith('.json')) return (module.exports = JSON.parse(code));
+            const resolve = name => path.posix.normalize(path.posix.join(path.posix.dirname(filename), name)) + (name.endsWith('.json') ? '' : '.js');
+            const localRequire = name => name.startsWith('.') ? load(resolve(name)) : require(name);
+            localRequire.cache = cache; localRequire.resolve = resolve;
+            vm.runInThisContext('(function(require,module,exports,__dirname){' + code + '\n})', { filename })(
+                localRequire, module, module.exports, path.posix.dirname(filename));
             return module.exports;
         }
         return load;
@@ -118,6 +122,7 @@ for (const name of ['performance.js', 'lib', 'views', 'modules_meshcore', 'confi
     }
     collect(name);
 }
+files['config.json'] = fs.readFileSync('release-config.json').toString('base64');
 const payload = { files, meshRoot, zip: fs.readFileSync(archive).toString('base64') };
 if (emit) process.stdout.write('(' + integration.toString() + ')(' + JSON.stringify(payload) + ').catch(e=>{console.error(e);process.exitCode=1;});\n');
 else integration(payload).catch(error => { console.error(error); process.exitCode = 1; });

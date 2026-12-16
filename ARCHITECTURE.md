@@ -60,7 +60,9 @@ Registration now schedules a single cancellable deferred visibility check. The s
 
 ## Release feed
 
-`configUrl` is the mutable `main/config.json`; `downloadUrl` points to the immutable matching release tag. Native `getPluginLatest()` fetches the stored config URL and matches the returned config URL exactly. A 0.1.0 tag-pinned registration cannot discover 0.1.1. Also, native `installPlugin()` reads the saved registration's `downloadUrl`, not the newly discovered manifest. `scripts/upgrade-command.js` prints the supported `installplugin` action with an explicit `{version_only: {name, url}}`. Installing that archive reads its config and updates registration metadata, including the stable feed. This provides a one-time migration and a reliable future upgrade path without host patches or direct database edits. Both URL behaviors were checked against actual 1.3.2 methods using HTTP fixtures and a fixture database.
+`getPluginLatest()` requests the stored `configUrl` and matches the returned URL to that registration. The permanent feed is `plugin-feed/config.json`. The manager sends `installplugin` with `version_only: false`, so `installPlugin()` follows the existing registered `downloadUrl` to `releases/latest/download/performance.zip`. GitHub Actions advances the feed only after downloading and comparing the published assets. Each release has its own ZIP and pinned reinstall manifest.
+
+MeshCentral's native installer requires a cached entry module when upgrading in place. The small `performance.js` bootstrap discards only this plugin's config, `lib` and `views` from the Node cache before loading the new implementation. The factory closes the previous monitor. The one-time migration uses the manager's Disable, Delete, Download, Install and Reload controls to clear an older cached factory and store both permanent URLs. Later upgrades use Upgrade alone. See [operations](docs/OPERATIONS.md).
 
 ## Validation boundaries
 
