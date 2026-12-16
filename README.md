@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Architecture](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/VALIDATION.md)
 
-Apache-2.0 plugin **0.2.2** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
+Apache-2.0 plugin **0.2.3** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
 
 Open device → **Plugins → Performance**. Refresh defaults to 3 seconds (2/3/5/10 available). Viewers share one stream at the fastest requested interval. Charts show five minutes, at most 150 points, with 1/3/5-minute views, min/mean/max, fills, single-point markers, hover tooltips, pause/clear, sample count and percentage CPU bars. RU/EN and host light/dark themes are supported.
 
@@ -22,7 +22,7 @@ Runtime dependencies: none. Tests/build need Node >=18; production must meet Mes
 npm test
 npm run check
 npm run build
-node scripts/source-integration.js /path/to/meshcentral dist/performance-0.2.2.zip
+node scripts/source-integration.js /path/to/meshcentral dist/performance-0.2.3.zip
 ```
 
 Publication is triggered by a new version tag. GitHub Actions builds and verifies the ZIP before updating the permanent manifest.

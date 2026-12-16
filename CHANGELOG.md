@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 — Installer archive order
+
+- Write the installed manifest before runtime files and documentation so MeshCentral 1.3.2 can read it after extraction on slower volumes.
+
 ## 0.2.2 — Browser startup
 
 - Fall back to the page language while MeshCentral is still loading the user profile. This prevents a null profile from interrupting the Performance startup hook.

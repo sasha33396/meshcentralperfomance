@@ -25,8 +25,11 @@ function collect(relative) {
     } else entries.push({ name: rootName + '/' + relative.replaceAll('\\', '/'), data: fs.readFileSync(relative) });
 }
 entries.push({ name: rootName + '/', data: Buffer.alloc(0) });
-files.forEach(collect);
+// The 1.3.2 installer starts loading shortly after the final ZIP entry is
+// read, without awaiting its destination stream. Write metadata and runtime
+// before docs and tooling so they have time to finish on slower mounts.
 entries.push({ name: rootName + '/config.json', data: fs.readFileSync('release-config.json') });
+files.forEach(collect);
 // Standard ZIP STORE format, no build-time dependencies.
 function crc32(data) {
     let crc = 0xFFFFFFFF;
