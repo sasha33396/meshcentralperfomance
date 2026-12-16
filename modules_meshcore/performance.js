@@ -14,17 +14,35 @@ module.exports.consoleaction = function (command) {
     if (busy || Date.now() - last < 1800) { send(token, 'busy'); return; }
     busy = true;
     last = Date.now();
+    var sample = { protocol: 2, timestamp: last, cpu: null, cpus: null, total: null, free: null, memory: null,
+        disks: null, volumes: null, network: null };
+    var finished = false;
+    function finish() {
+        if (finished) return;
+        finished = true;
+        busy = false;
+        if (sample.cpu === null && sample.total === null && !sample.disks && !sample.volumes && !sample.network) {
+            send(token, 'error');
+        } else send(token, 'ok', sample);
+    }
+    function extras() {
+        var native;
+        try { native = require('win-performance-native'); } catch (_) { finish(); return; }
+        try { sample.volumes = native.volumes(Date.now()); } catch (_) {}
+        try { sample.network = native.network(Date.now(), command.resetNetwork === true); } catch (_) {}
+        try { native.disks(function (disks) { sample.disks = disks; finish(); }); } catch (_) { finish(); }
+    }
     try {
         var sys = require('sysinfo');
+        try {
+            var ram = sys.memUtilization();
+            sample.total = Number(ram.MemTotal); sample.free = Number(ram.MemFree); sample.memory = ram.percentConsumed;
+        } catch (_) {}
         var pending = sys.cpuUtilization();
         if (!pending || typeof pending.then !== 'function') throw new Error('CPU unavailable');
         pending.then(function (cpu) {
-            try {
-                var ram = sys.memUtilization();
-                send(token, 'ok', { timestamp: Date.now(), cpu: cpu.total, cpus: cpu.cpus,
-                    total: Number(ram.MemTotal), free: Number(ram.MemFree), memory: ram.percentConsumed });
-            } catch (_) { send(token, 'error'); }
-            busy = false;
-        }, function () { busy = false; send(token, 'error'); });
-    } catch (_) { busy = false; send(token, 'error'); }
+            if (cpu) { sample.cpu = cpu.total; sample.cpus = cpu.cpus; }
+            extras();
+        }, extras);
+    } catch (_) { if (busy) extras(); }
 };

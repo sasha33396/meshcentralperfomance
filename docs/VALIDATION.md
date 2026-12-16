@@ -1,5 +1,18 @@
 # Release 0.1.1 validation — 2026-12-05
 
+## 0.2.0 Disk & Network · 2026-12-16
+
+- Windows SDK 10.0.19041.0 compiled the structure assertions for x86 and x64. Both standalone C probes called real Win32 APIs and reported 103 interfaces and two fixed volumes. English wildcard localization, expansion and the PhysicalDisk idle sample worked on both builds.
+- The separate copy of the installed MeshAgent executable did not complete even the minimal CLI smoke script. The C probe therefore confirms the Windows API/ABI only. Execution through the real MeshAgent JavaScript bridge, Russian and English Windows 10/11 and Windows Server coverage, reference counter comparison, VPN/hotplug, resource soak and concurrent live EventLog operation remain to be verified.
+- Mock native tests cover 64-bit arithmetic, irregular intervals, resets and wrap, reconnect/removal, multiple disks, latency conversion, fixed volumes and cleanup on success and failures. The 0.1.1 coverage remains active.
+- `npm test` passed 41 tests, and `npm run check` and `npm run build` passed. Chrome passed 40 assertions with the 1.3.2 tab code, including ten virtual minutes of card refreshes and the new UI controls.
+- The standalone Win32 probes ran on the local ru-RU Windows build 26300. In representative serialized result envelopes, eight logical CPUs cost 293 bytes with protocol 1 and 962 bytes with protocol 2 plus one disk, one volume and two NICs. A short-name synthetic sample with 32 disks, 26 volumes and 64 NICs cost 19,574 bytes. These figures exclude WebSocket and TLS overhead.
+- CPU and RAM overhead of the managed MeshAgent was not measured. The test release stays separate from the stable feed.
+
+Reproduce the Windows SDK assertions with `cl /nologo /c scripts\windows-abi.c` from the appropriate x86 or x64 developer prompt. Add `/DRUN_PROBE` and link `iphlpapi.lib pdh.lib` to run the read-only Windows API probe. The new acceptance procedure is in [TESTING.md](TESTING.md).
+
+The following sections record the historical 0.1.1 run.
+
 ## Reproduced cause and before/after evidence
 
 The real 1.3.2 `pluginHandler.prepExports()` tab implementation was used in Chrome, with a preceding EventLog fixture. The device refresh order from `default.handlebars` was preserved: clear containers → plugin hooks → restore active subtab.

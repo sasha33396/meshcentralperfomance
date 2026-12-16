@@ -41,7 +41,7 @@ async function integration(payload) {
         assert.ok(defaultView.indexOf('pluginHandler.callPluginPage(lastTab', hook) > hook);
         ph.pluginPath = '/virtual/plugins';
         ph.fs = {
-            readdirSync: () => ['performance.js'],
+            readdirSync: () => ['performance.js', 'win-performance-native.js'],
             readFileSync: file => Buffer.from(payload.files['modules_meshcore/' + path.basename(file)], 'base64'),
             accessSync() {}, constants: require('fs').constants,
             createWriteStream() { const stream = new Writable({ write(chunk, encoding, callback) { callback(); } }); stream.close = fn => { if (fn) fn(); }; return stream; }
@@ -51,6 +51,8 @@ async function integration(payload) {
         const modules = new Map();
         vm.runInNewContext(injected['windows-amt'].join(''), { addModule: (name, code) => modules.set(name, code), addedModules: [] });
         assert.equal(modules.has('performance'), true); new vm.Script(modules.get('performance'));
+        assert.equal(modules.has('win-performance-native'), true); new vm.Script(modules.get('win-performance-native'));
+        assert.ok(!injected['linux-amt'].join('').includes('win-performance-native",'));
         const yauzl = meshRequire('yauzl');
         const extracted = {};
         await new Promise((resolve, reject) => yauzl.fromBuffer(Buffer.from(payload.zip, 'base64'), { lazyEntries: true }, (error, zip) => {

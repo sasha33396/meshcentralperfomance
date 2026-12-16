@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — Disk & Network — 2026-12-16
+
+- Experimental Windows disk, fixed-volume and per-interface network monitoring through the existing MeshAgent sample flow.
+- Protocol 2 isolates category failures and keeps compatibility with 0.1.1 agents. The shared cache remains limited to five minutes and 150 points per device, with a 32 MiB global serialized-payload budget.
+- Disk and Network cards add selectors, bounded graphs and statistics, volume meters and an optional disconnected/virtual adapter view.
+- The tag provides a fixed test archive. Stable main stays on 0.1.1 pending live acceptance.
+
 ## 0.1.1 — 2026-12-05
 
 - Fix history resets during MeshCentral card refreshes: defer tab visibility checks until the host restores the active plugin tab, and tolerate temporary DOM loss.

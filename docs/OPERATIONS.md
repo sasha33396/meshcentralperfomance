@@ -1,4 +1,26 @@
-# Operations: MeshCentral 1.3.2 / WSL / release 0.1.1
+# Operations: MeshCentral 1.3.2 / WSL
+
+## Experimental 0.2.0 on one Windows PC
+
+The stable manifest on main remains on 0.1.1. For a clean test registration paste this versioned URL into **My Server → Plugins → Download Plugin**, then Install:
+
+```text
+https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/v0.2.0/config.json
+```
+
+For an existing registration, keep its ID and permissions. From WSL in the project checkout, get the test version's migration command:
+
+```bash
+git fetch origin tag v0.2.0
+perf_release_dir=$(mktemp -d)
+git show v0.2.0:scripts/upgrade-command.js > "$perf_release_dir/upgrade-command.js"
+git show v0.2.0:config.json > "$perf_release_dir/config.json"
+node "$perf_release_dir/upgrade-command.js"
+```
+
+Run the printed command in the authenticated **My Server → Plugins** page console. The native 1.3.2 `version_only` action selects the fixed 0.2.0 archive. Refresh browser and restart MeshCentral in the approved maintenance window to reload server modules. Update only the selected Windows test PC using **Console → Change Core → Upload default server core**. The server serves the new default core to compatible agents during normal reconnects, so use a separate test MeshCentral instance if other agents must remain on their current core.
+
+Roll back using the same action with name `0.1.1` and archive `https://github.com/sasha33396/meshcentralperfomance/archive/refs/tags/v0.1.1.zip`. Restart and reload the default core on the test PC and on any other PC that received the test core. This rollback only touches the plugin through its registration and the default core. Backup and restart instructions are below. The development checks did not perform these maintenance operations.
 
 Run shell commands in WSL Ubuntu. Existing installation: `/opt/meshcentral`, container `meshcentral`, UI `https://mesh.test:8443`. The instructions below are for an administrator's maintenance window; development did **not** execute backup, restart, installation, database edits or agent/core updates against the working server.
 

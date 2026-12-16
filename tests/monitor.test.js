@@ -149,6 +149,7 @@ test('offline, reconnect, malformed metrics and timeout states', async () => {
     await f.m.request(f.c, a, f.gp); assert.equal(a.ws.messages.at(-1).status, 'offline');
     f.gp.wsagents['node//a'] = f.agent;
     f.advance(2000); await f.m.tick(); assert.equal(f.commands.length, 1);
+    assert.equal(f.commands[0].resetNetwork, true);
     await f.m.result(f.result({ sample: {} }), f.agent, f.gp);
     assert.equal(a.ws.messages.at(-1).status, 'error');
     f.advance(3000); await f.m.tick();

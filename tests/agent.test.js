@@ -30,6 +30,8 @@ test('agent uses asynchronous sysinfo, converts byte strings and blocks overlapp
 test('agent rejects malformed commands and reports unsupported OS and failures', () => {
     const unsupported = fixture('linux'); unsupported.run(); assert.equal(unsupported.sent[0].status, 'unsupported');
     const f = fixture(); f.run({ op: 'eval', token: 'a'.repeat(32) }); assert.equal(f.calls(), 0);
-    f.run(); f.reject(); assert.equal(f.sent.at(-1).status, 'error');
+    f.run(); f.reject(); assert.equal(f.sent.at(-1).status, 'ok');
+    assert.equal(f.sent.at(-1).sample.cpu, null);
+    assert.equal(f.sent.at(-1).sample.memory, 50);
     f.advance(2000); f.run(); assert.equal(f.calls(), 2);
 });

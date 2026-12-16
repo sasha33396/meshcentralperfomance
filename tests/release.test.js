@@ -11,7 +11,7 @@ test('upgrade helper chooses the exact fixed archive through the native version_
     const code = require('../scripts/upgrade-command')(config);
     vm.runInNewContext(code, { installedPluginList: [{ _id: 'fixture', shortName: 'performance' }], meshserver: { send: c => sent.push(c) } });
     assert.equal(sent[0].action, 'installplugin'); assert.equal(sent[0].id, 'fixture');
-    assert.equal(sent[0].version_only.name, '0.1.1'); assert.equal(sent[0].version_only.url, config.downloadUrl);
+    assert.equal(sent[0].version_only.name, config.version); assert.equal(sent[0].version_only.url, config.downloadUrl);
     assert.throws(() => vm.runInNewContext(code, { installedPluginList: [], meshserver: {} }));
 });
 test('prepare-release keeps the update feed stable and pins archives to the package version', () => {

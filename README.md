@@ -1,5 +1,9 @@
 # MeshCentral Performance Monitor
 
+**0.2.0 Disk & Network is experimental.** The stable update feed remains on 0.1.1. For a test installation use [the 0.2.0 manifest](https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/v0.2.0/config.json) and follow [the test upgrade and rollback instructions](docs/OPERATIONS.md).
+
+0.2.0 adds physical disk activity, throughput, IOPS, latency and queue length, fixed-volume usage, and per-interface RX/TX and link speed. The Disk and Network cards retain selection across card refreshes and keep unavailable values blank. The server still accepts CPU/RAM samples from MeshCore 0.1.1. The experimental release needs live MeshAgent validation before promotion. Details are in [VALIDATION.md](docs/VALIDATION.md).
+
 [Русский](README.ru.md) · [Architecture](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/VALIDATION.md)
 
 Apache-2.0 plugin **0.1.1** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.

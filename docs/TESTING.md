@@ -1,5 +1,13 @@
 # Verification and acceptance
 
+## Experimental 0.2.0 acceptance
+
+1. Follow the versioned upgrade procedure in OPERATIONS.md. Verify CPU/RAM on a 0.1.1 core and the unavailable indication for Disk and Network. Upgrade only the chosen test agent in an approved test environment.
+2. Compare physical-disk values against Windows Performance Monitor using the same counters and comparable sampling intervals. Check multiple disks, hotplug/removal, idle time, IOPS, latency and queue length. Verify C: usage against Explorer and no network/removable volume reads.
+3. Compare interfaces against Task Manager or diagnostic counters. Confirm first-sample gaps, Ethernet/Wi-Fi, physical and virtual adapters, VPN, disconnect/reconnect, interface removal and high 64-bit counters. Check that the selected interface stays selected across card refresh.
+4. Repeat with Russian and English Windows 10/11 and Windows Server, including supported agent architectures. Check both browser themes, private clear and permissions revocation with two simultaneous viewers and EventLog enabled.
+5. Run ten real minutes with card refresh and an extended resource test. Compare agent CPU time, working set and native handle count with idle baseline, when running at two-second cadence, and after the last viewer leaves. Track category failures and verify bounded server/browser memory.
+
 Version 0.1.1 fixes the card-refresh history reset. See `VALIDATION.md` for before/after reproduction and exact source/browser test boundaries.
 
 ## Automated scope

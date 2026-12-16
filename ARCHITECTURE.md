@@ -1,4 +1,16 @@
-# MeshCentral Performance Monitor 0.1.1
+# MeshCentral Performance Monitor 0.2.0 · Disk & Network
+
+The sample request and authorization flow are unchanged. Agents with the new Windows module attach `protocol: 2` and independently nullable disk, volume and network arrays. Old agents keep sending CPU/RAM. A malformed category is discarded independently under the 64 KiB sample limit. The envelope allows 512 extra bytes. The browser groups points by device and selected entity. Gaps and unsupported values are rendered without fabricated zeros.
+
+| Category | Windows API and sampling |
+| --- | --- |
+| Physical disks | `PdhAddEnglishCounterW` → `PdhGetCounterInfoW` → `PdhExpandWildCardPathW` → `PdhAddCounterW`. Two readings 750 ms apart in one query. Activity is 100 minus valid idle percentage, not capped busy time. The native instance number becomes the ID and its descriptive suffix is the display name. Latency converts seconds to ms. The query closes after success or failure, including when a counter disappears. |
+| Fixed logical volumes | `GetLogicalDrives`, `GetDriveTypeW`, `GetDiskFreeSpaceExW`, `GetVolumeInformationW`. Only lettered fixed volumes are read, at most once per 45 seconds. No WMI, BitLocker request or mapping guesses between volumes and disks. |
+| Network | `GetIfTable2` and `FreeMibTable`, matched by interface GUID. Rates use the actual elapsed ms and unsigned 64-bit limb subtraction before conversion to Number. First sample, down/up, missing interface, decreasing counter and gaps over 15 seconds rebaseline. Operational status and HardwareInterface flag control filters. Traffic is never summed across adapters. |
+
+The collector uses `_GenericMarshal` NativeProxy, NativeVariable/Deref and UTF-16 paths. Windows SDK compile-time assertions verify offsets for x86/x64 in `scripts/windows-abi.c`. The table pointer is released in a finally block. The agent serializes one collection per node. The server discards a late response after its existing 12-second deadline. Synchronous Win32 calls cannot be interrupted by a JavaScript timer.
+
+The existing server cache now limits aggregate serialized payloads to 32 MiB, still with 256 device states, 150 records per device and five-minute expiry. The protocol admits up to 32 disks, 26 volumes and 64 interfaces. Active hardware interfaces have priority when trimming; unnamed or invalid rows are excluded. Both the permissions checks and the 0.1.1 DOM refresh fix apply to new categories.
 
 Target: MeshCentral **1.3.2**. No core patches, extra service, relay, database or endpoint executable.
 
@@ -30,7 +42,7 @@ There is a runtime `isValidConfig` validator in this version; we match its requi
 
 Lease: 20 seconds; visible-browser heartbeat: 5 seconds; visibility/DOM checks: 250 ms; server sweep: 500 ms; sample deadline: 12 seconds; access lookup deadline: 3 seconds. A timeout does not cancel sysinfo's internal PDH operation; the agent busy flag stays set until it settles, preventing overlap even after a timeout. Restart/reconnect of MeshCore clears a stuck operation.
 
-Memory holds at most 150 samples per device, pruned at five minutes by reception age and measurement timestamp. History survives the last subscription until TTL, but no new requests are sent without subscribers. Global limits are 256 device states and 16 MiB of serialized sample payloads (JavaScript object overhead is additional). Inactive devices are evicted first; if all devices are active, their oldest points are trimmed to enforce the byte budget. A full active device-state table refuses new nodes. A restart clears all memory. Clear changes only the browser's timestamp cutoff, not the shared cache. Limits also include 30 user requests per 10 seconds per session, 4096 subscriptions, 256 viewers per node, 1 KiB request and 64 KiB sample. Rate state uses weak references. Closing a socket releases its subscription immediately; a lost unsubscribe is covered by lease expiry. Every cached-history response is authorized using the same native device/domain/plugin checks as a fresh subscription.
+Memory holds at most 150 samples per device, pruned at five minutes by reception age and measurement timestamp. History survives the last subscription until TTL, but no new requests are sent without subscribers. Global limits are 256 device states and 32 MiB of serialized sample payloads (JavaScript object overhead is additional). Inactive devices are evicted first; if all devices are active, their oldest points are trimmed to enforce the byte budget. A full active device-state table refuses new nodes. A restart clears all memory. Clear changes only the browser's timestamp cutoff, not the shared cache. Limits also include 30 user requests per 10 seconds per session, 4096 subscriptions, 256 viewers per node, 1 KiB request and 64 KiB sample. Rate state uses weak references. Closing a socket releases its subscription immediately; a lost unsubscribe is covered by lease expiry. Every cached-history response is authorized using the same native device/domain/plugin checks as a fresh subscription.
 
 ## Permissions and lifecycle
 

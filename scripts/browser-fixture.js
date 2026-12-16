@@ -48,7 +48,7 @@ async function run() {
  await wait(600);
  var api=pluginHandler.performance, s=api.state;
  check(s.active && s.data.length===100,'visible tab subscribes and renders history');
- check(s.root.querySelectorAll('canvas').length===2 && s.root.querySelectorAll('.core').length===4,'charts and logical CPU tiles');
+ check(s.root.querySelectorAll('canvas').length===7 && s.root.querySelectorAll('.core').length===4,'charts and logical CPU tiles');
  check(s.cards.cpu.canvas.getContext('2d').getImageData(40,12,10,120).data.some(function(n){return n>0;}),'Canvas contains plotted pixels');
  s.root.querySelectorAll('button')[0].click(); check(s.paused && !s.active,'pause unsubscribes');
  s.root.querySelectorAll('button')[0].click(); await wait(30); check(!s.paused && s.active,'resume subscribes');
@@ -90,6 +90,23 @@ async function run() {
  }
  check(rollingMin>=99 && api.state.data.length>=99 && api.state.data.length<=101,'ten minutes continuously retain about 100 samples');
  check(messages.filter(function(x){return x.op==='unsubscribe';}).length===unsubBefore,'ten-minute refresh loop has no spurious unsubscribe');
+ var v2=sample(99);v2.protocol=2;
+ v2.disks=[0,1].map(function(i){return {id:'disk-'+i,name:'Disk '+i,activity:20,read:1048576,write:0,readIops:10,writeIops:0,readMs:2,writeMs:null,queue:1};});
+ v2.volumes=[{id:'C:',name:'<img src=x>',fs:'NTFS',total:1000,used:500,free:500,percent:50}];
+ v2.network=[{id:'a'.repeat(32),name:'Wi-Fi',type:71,up:true,virtual:false,rx:10000,tx:20000,rxLink:1000000000,txLink:1000000000},
+  {id:'b'.repeat(32),name:'VPN',type:131,up:false,virtual:true,rx:null,tx:null,rxLink:null,txLink:null}];
+ api.receive(null,{nodeid:'node//b',status:'online',sample:v2});
+ var panel=api.state.diskPanel, network=api.state.netPanel;
+ check(panel.select.options.length===2 && panel.charts.read.stats.textContent.includes('1.00'),'disk selector and rate with native sample shape');
+ panel.select.value='disk-1';panel.select.dispatchEvent(new Event('change'));
+ refreshCard();await wait(5);
+ check(api.state.diskPanel.select.value==='disk-1','physical disk choice survives host refresh');
+ check(api.state.diskPanel.list.textContent.includes('<img src=x>') && !api.state.diskPanel.list.querySelector('img'),'volume label renders as text');
+ network=api.state.netPanel;check(network.select.options.length===1 && network.charts.rx.stats.textContent.includes('80.00'),'active network default and bit-rate rendering');
+ var toggle=network.card.querySelector('input');toggle.checked=true;toggle.dispatchEvent(new Event('change'));
+ check(network.select.options.length===2 && network.list.textContent.includes('VPN'),'disabled virtual network filter');
+ document.body.classList.remove('night');await wait(1100);
+ check(!api.state.mounted.hasAttribute('data-dark') && api.state.diskPanel.list.querySelector('progress').value===50,'new cards and volume meter in light theme');
  check(errors.length===0,'no uncaught browser errors');
  document.getElementById('result').textContent=JSON.stringify({passed:checks,errors:errors});
  window.__meshPerformanceCleanup();
