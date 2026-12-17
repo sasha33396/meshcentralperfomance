@@ -1,5 +1,36 @@
 # MeshCentral Performance Monitor validation
 
+## Performance History 0.3.0 validation
+
+The running production image was inspected read-only. It reports Node.js 24.22.1 and exposes `node:sqlite.DatabaseSync` and `worker_threads.Worker`. The installed plugin was 0.2.7. No production service, database, Docker configuration, firewall, certificates or installed agent was modified.
+
+A separate local MeshCentral 1.3.2 instance installed the candidate ZIP through its native plugin manager. History was queried for a native, offline agentless test node populated with synthetic performance data. Native Settings loaded through `pluginadmin.ashx`. A consistent backup was downloaded using its button and opened as SQLite to verify committed rows. A form POST without a valid CSRF token returned HTTP 403. The local server was restarted on Node.js 24.22.1 and the same private database reopened. Screenshots identify the node as synthetic.
+
+The automated suite has 59 passing tests. History tests cover WAL backup, schema reopen, weighted aggregates, retention, optimistic settings revisions, background collection without a browser, one pending agent request, backoff, network warmup, disabled policy, revocation during SQL, corruption, Worker termination, storage limits and bounded write queues. Existing Live, authorization, MeshCore, refresh and scrolling tests are retained.
+
+### Synthetic load results
+
+These runs measure local synthetic workloads, not 50–1000 real workstations or network traffic. Storage tests write three samples per simulated device. Scheduler tests advance 180 seconds of virtual time with one Live viewer at a three-second interval. The benchmarks use Node.js v24.22.1.
+
+| Devices | Samples/s | Query ms | Max event-loop delay ms | Peak scheduled requests | Worker heap MiB |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 1790 | 1.64 | 16.78 | 6 | 6.94 |
+| 100 | 2234 | 1.02 | 16.15 | 10 | 7.08 |
+| 300 | 2608 | 2.08 | 20.79 | 13 | 8.36 |
+| 500 | 2283 | 2.88 | 24.58 | 16 | 8.21 |
+| 1000 | 1065 | 2.48 | 45.58 | 16 | 8.52 |
+
+The raw report includes process CPU, Worker thread CPU, main and Worker heaps, shared process RSS, payload bytes, write queue and database/WAL sizes. Worker threads share process RSS, so separate RSS values cannot be attributed to each thread. Index pages are included in database size. Payload byte counts describe generated records, with transport/TLS overhead excluded.
+
+Thirty days at one-minute intervals plus one year at hourly intervals generated 51,960 synthetic samples for two test nodes. Thirty-day queries returned 721 points in 11.42 ms. Year queries returned 1199 points in 80.32 ms. These are bounded-query tests, not a year-long production soak or a full 1000-device annual database.
+
+Raw measurements are in [history-load-results.json](history-load-results.json). The benchmark can be repeated with `node scripts/history-load.js`.
+
+### Remaining operational verification
+
+A real 50–1000-agent network fleet, a long-running production memory soak, a production container restart, real disk exhaustion, power-loss fault injection and EventLog installed alongside History have not been exercised. The actual image capability probe and local server restart do not establish those scenarios. Existing EventLog-first DOM-refresh regressions remain covered by the browser fixture. Background policy enablement on the user's fleet remains an administrator action after Upgrade. Chrome checks cover RU/EN, both themes, all three desktop resolutions, stable scrolling across redraws and native device-card refresh, Settings persistence and rejection of a POST without a valid CSRF token.
+
+
 ## Public release acceptance
 
 The GitHub Actions release jobs published versioned assets and advanced the permanent feed only after verifying the downloads. In a separate HTTPS MeshCentral 1.3.2 instance, the browser completed Disable, Delete, Download, Install and Reload using the public feed and ZIP. A subsequent click on the native **Upgrade** button installed public release 0.2.3 over 0.2.1 through the permanent ZIP URL. The registration ID stayed the same and the installed version persisted after refreshing the page. The raw CDN still advertised 0.2.2 while the latest asset already pointed to 0.2.3. No server restart was used during the browser upgrade.

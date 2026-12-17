@@ -1,5 +1,14 @@
 # Verification and acceptance
 
+## History tests
+
+Run `npm test`, `npm run check` and `npm run build`. Tests that exercise History need Node with `node:sqlite` and `worker_threads`. Production capability was verified on Node.js 24.22.1. Live remains supported when those optional facilities are absent.
+
+`tests/history.test.js` runs real SQLite Workers in temporary directories, tests consistent backup and retention, and injects revocation, corruption, Worker termination and capacity failures. `scripts/history-load.js` runs separate synthetic storage and scheduler workloads for 50/100/300/500/1000 devices plus 30-day/year datasets. It writes `.research/history-load-results.json`.
+
+The optional Playwright acceptance harness is `node scripts/history-browser.js <path-to-playwright-core>`. Set `FIXTURE_URL` to an isolated loopback server on a port in 49100–49999. Build the candidate and run `node scripts/history-feed.js` for its loopback feed. `HISTORY_DATA_DIR` points to the test server’s private History directory. The harness replaces its test registration, creates a clearly named synthetic offline node and seeds only that node. It uses a dedicated test account. Browser acceptance uses an isolated MeshCentral 1.3.2 with a test administrator and synthetic node. Install the candidate ZIP with the actual manager, open an offline node's Performance → History, check graph values and selectors, drag a range, test RU/EN and both themes, resize through 1280×720, 1920×1080 and 2560×1440, and verify scrolling during graph redraw and card reconstruction. Open the native plugin administration link, save a disabled policy, reload it, reject a POST without a valid CSRF token, and create/download a consistent backup. Repeat Disable/Enable/Reload and Upgrade while checking private database continuity. Production fleet policy is kept disabled during acceptance.
+
+
 ## Experimental 0.2.0 acceptance
 
 1. Follow the versioned upgrade procedure in OPERATIONS.md. Verify CPU/RAM on a 0.1.1 core and the unavailable indication for Disk and Network. Upgrade only the chosen test agent in an approved test environment.

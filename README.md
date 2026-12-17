@@ -1,16 +1,31 @@
 # MeshCentral Performance Monitor
 
+## Performance History 0.3.0
+
+The plugin supports independent Live and persistent History views. Continuous collection starts disabled. A full administrator opens **My Server → Plugins**, selects the **MeshCentral Performance Monitor** name, and configures **Performance Settings**. Select device groups, exclusions, categories and a 30/60/120/300-second interval. Save to enable background sampling. Closing all browser tabs leaves this policy active.
+
+History is stored in `performance-history/history.sqlite` under MeshCentral's actual data directory. SQLite and WAL files stay outside the installed plugin folder. Node's built-in `node:sqlite` and `worker_threads` are required for History. Their absence disables History while retaining Live. No extra npm package is required by the plugin.
+
+Open **Performance → History** for offline or online computers. Choose a preset or custom local date/time range. Storage timestamps use UTC. Each category offers a metric selector, disk/interface identities include previously observed hardware, and dragging across a graph selects a smaller time range. Tooltips show minimum, maximum, weighted mean, valid count and coverage. Coverage is capped interval-weighted sampling coverage, with first/last observation times retained. Missing observations remain gaps.
+
+The new permissions `performance.can_view_history`, `performance.can_manage_settings` and `performance.can_delete_history` default to denied for ordinary users. Full administrators retain access within their current domain. Native node visibility and rights are checked before querying and again before returning the result. Live uses the existing `performance.can_view` permission.
+
+![History with synthetic offline-device data](docs/images/history-light.png)
+
+![Performance Settings](docs/images/settings.png)
+
+
 ![Performance Monitor — light theme](docs/images/performance-light.png)
 
 ![Performance Monitor — dark theme](docs/images/performance-dark.png)
 
 [Русский](README.ru.md) · [Architecture](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/VALIDATION.md)
 
-Apache-2.0 plugin **0.2.4** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
+Apache-2.0 plugin **0.3.0** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
 
 Open device → **Plugins → Performance**. Refresh defaults to 3 seconds (2/3/5/10 available). Viewers share one stream at the fastest requested interval. Charts show five minutes, at most 150 points, with 1/3/5-minute views, min/mean/max, fills, single-point markers, hover tooltips, pause/clear, sample count and percentage CPU bars. RU/EN and host light/dark themes are supported.
 
-**0.1.1 fixes the periodic history reset.** Device-card DOM refreshes preserve the subscription and graph state. Restored snapshots merge with local history. Closing/hiding/pausing a view stops its subscription; the server keeps already collected points until their five-minute TTL, without polling idle devices. Cache limits: 256 devices and 32 MiB of serialized sample payloads, with inactive devices evicted first. Clear affects only the viewing browser. A restart clears the in-memory cache.
+**0.1.1 fixes the periodic history reset.** Device-card DOM refreshes preserve the subscription and graph state. Restored snapshots merge with local history. Closing/hiding/pausing a view stops its subscription; the server keeps already collected points until their five-minute TTL, without polling idle devices unless an enabled History policy includes them. Cache limits: 256 devices and 32 MiB of serialized sample payloads, with inactive devices evicted first. Clear affects only the viewing browser. A restart clears the in-memory cache.
 
 Ordinary users need explicit **performance → can_view**, plus native device/domain access. Every request, cached-history response and metric delivery is authorized on the server. Lease expiry triggers reconnection; revoked access immediately clears that viewer's metrics.
 
@@ -20,7 +35,7 @@ Open **My Server → Plugins → Download Plugin** and enter the [permanent mani
 
 ## Development / release
 
-Runtime dependencies: none. Tests/build need Node >=18; production must meet MeshCentral's own Node requirement. On Windows use `npm.cmd` if PowerShell blocks `npm.ps1`.
+Runtime dependencies: none. The full History test suite needs built-in SQLite and Workers, and is verified on Node.js 24.22.1; production must meet MeshCentral's own Node requirement. On Windows use `npm.cmd` if PowerShell blocks `npm.ps1`.
 
 ```bash
 npm test

@@ -31,6 +31,7 @@ if (!repo || conf.configUrl !== `https://raw.githubusercontent.com/${repo[1]}/${
 // Match the front-end function serialization used by pluginHandler.prepExports.
 const obj = {};
 require('../views/client').attach(obj);
+require('../views/history-client').attach(obj);
 for (const fn of Object.values(obj)) new vm.Script('(' + fn.toString() + ')');
 const agent = fs.readFileSync(path.join(root, 'modules_meshcore/performance.js'), 'utf8');
 if (/\b(const|let|async|await|class)\b|=>|`/.test(agent)) throw new Error('Agent module must use ES5 syntax');

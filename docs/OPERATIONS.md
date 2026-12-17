@@ -1,5 +1,26 @@
 # Installation, upgrade and rollback in MeshCentral 1.3.2
 
+## History operations (0.3.0)
+
+Upgrade through **My Server → Plugins → Performance Monitor → Upgrade**, then reload the browser. The agent module is unchanged. History starts disabled. Open the linked plugin name to reach **Performance Settings**, choose groups and save an enabled policy. Verify storage status and collection counters. New permissions must be granted explicitly to ordinary users.
+
+The database path is `<MeshCentral datapath>/performance-history/history.sqlite`. Reinstalling or deleting the plugin entry leaves this directory intact. The main MeshCentral database is never migrated by this plugin. Settings persist in the private SQLite database.
+
+### Consistent backup
+
+A full administrator in the root domain opens Performance Settings and selects **Consistent SQLite backup**. The Worker uses Node SQLite's online backup API, which reads a consistent snapshot including committed WAL data. The resulting `backup-<UTC epoch ms>.sqlite` is downloaded and retained beside the database. Backups count toward the storage budget. Archive downloaded copies using your normal backup system and remove obsolete server-side backup files during an approved maintenance window. The plugin never copies an open main SQLite file as its backup mechanism.
+
+For an offline restore, disable the plugin and wait for its Worker to close. Preserve the existing history directory as a rollback copy, then restore a verified backup as `history.sqlite` in the same directory while no Worker is using it. Move the old database together with its matching `-wal` and `-shm` files. Keep those files with the old copy, and restore the standalone backup without the old WAL. Preserve ownership and permissions, then enable/reload the plugin and check storage status. Restore is an administrator maintenance operation.
+
+### Rollback
+
+Create a consistent backup first. Disable/delete the registration and reinstall a pinned older manifest through the manager. The History directory remains intact. Versions 0.2.x use Live and leave SQLite untouched. Reinstalling 0.3.0 reopens schema version 1. A plugin that encounters a newer schema refuses to open History and keeps Live available. Published tags and versioned archives remain immutable.
+
+### Storage warnings
+
+`storage-limit` pauses writes and preserves committed data. Inspect database/WAL/backup sizes, write failures and retention settings. Cleanup runs in bounded transactions, reuses free pages and avoids full VACUUM. Disk/SQL/Worker errors appear in Settings. A failed measurement is not a zero-valued sample. Loss of queued measurements during forced process termination is possible. Only committed records are durable.
+
+
 ## One-time migration to the permanent feed
 
 Open **My Server → Plugins** as a full administrator. Record any custom Performance permissions before replacing the registration.

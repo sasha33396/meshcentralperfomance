@@ -1,5 +1,32 @@
 # MeshCentral Performance Monitor 0.2.0 · Disk & Network
 
+## Persistent History architecture (0.3.0)
+
+`Monitor` owns one pending token per authenticated agent connection. Its existing tick services browser subscriptions and the background policy scheduler. Inventory discovery uses MeshCentral's native database API without writing to that database. Only enabled domain/group policies participate. The scheduler staggers initial deadlines, adds bounded jitter, reserves concurrency for due Live requests and backs off failures. Offline agents receive no requests. A server-side agent group change stops collection until inventory and policy agree.
+
+Valid Live results are downsampled into the configured History cadence. Background collection uses the same sampler and token validation. The existing network module rebaselines after a gap longer than 15 seconds. A background cycle with null network rates schedules one shared follow-up after three seconds. The collector protocol and MeshCore are unchanged.
+
+`HistoryStore` owns the Worker RPC boundary, a 1024-item/16-MiB write queue, 32-sample batches and a 32-operation RPC cap. SQL, schema creation, transactions, aggregation, cleanup and consistent backup execute in `history-worker.js`. A write timeout/failure is visible in storage status and write-failure counters. SQLITE_BUSY retries are bounded. Storage and filesystem failures preserve Live.
+
+### Schema version 1
+
+| Table | Key and contents |
+| --- | --- |
+| `raw` | `(node,time)`, category-filtered JSON sample |
+| `aggregate` | `(level,node,category,entity,metric,time)`, count, sum, min, max, first/last observation, interval coverage |
+| `entity` | `(node,category,id)`, last known display name and observation time |
+| `settings` | domain, optimistic revision, validated JSON policy |
+| `audit` | UTC time, domain, actor, settings change or history deletion |
+
+Raw and both aggregate levels commit in the same transaction. Aggregate mean is computed from `sum/count` across original observations. Cleanup deletes bounded batches only after successful aggregation. It checkpoints WAL without running full VACUUM. SQLite reuses free pages. History queries select raw, five-minute or hourly detail according to the requested range and retained data. Per-series bucketing returns at most about 1200 points, scans are bounded and responses are capped at 2 MiB. All user-derived SQL values are bound parameters.
+
+The shared physical storage limit is controlled by root-domain settings. Other domain administrators can configure their own collection and retention policies and see the shared limit as read-only. Defaults are 7/30/365 retention days, 60-second collection, 16 concurrent requests, 20% jitter and 10 GiB for database, WAL, shared memory and generated backups combined. A reserve check includes free filesystem space. SQLite's page limit reserves half the configured budget for WAL/overhead. Exhaustion pauses writes. Cleanup may reclaim reusable pages without reducing the file length. Administrators can increase the budget after reviewing storage health.
+
+Reload/Upgrade closes the prior monitor, drains accepted writes and closes its Worker before the next Worker opens the database. Disable is detected by the existing ownership tick. Normal process exit and SIGTERM request an ordered write drain/checkpoint with a bounded wait. Existing host SIGTERM handlers are preserved; otherwise the default termination signal is restored. Forced termination or power loss can discard the in-memory queue, while committed SQLite transactions remain protected by WAL recovery.
+
+The native administrative route uses `hasAdminPanel`, `handleAdminReq` and `handleAdminPostReq`. Settings are domain scoped and revision checked. Forms use expiring one-use CSRF tokens. Whole-database backup requires a full root-domain administrator because it contains every domain. History deletion is per-node and audited. Device access and the relevant plugin permission are checked before SQL and before asynchronous delivery. A bounded History-viewer registry rechecks access through the existing Monitor tick and clears visible History when access is revoked. Hidden History tabs release this watcher.
+
+
 The sample request and authorization flow are unchanged. Agents with the new Windows module attach `protocol: 2` and independently nullable disk, volume and network arrays. Old agents keep sending CPU/RAM. A malformed category is discarded independently under the 64 KiB sample limit. The envelope allows 512 extra bytes. The browser groups points by device and selected entity. Gaps and unsupported values are rendered without fabricated zeros.
 
 | Category | Windows API and sampling |
@@ -12,7 +39,7 @@ The collector uses `_GenericMarshal` NativeProxy, NativeVariable/Deref and UTF-1
 
 The existing server cache now limits aggregate serialized payloads to 32 MiB, still with 256 device states, 150 records per device and five-minute expiry. The protocol admits up to 32 disks, 26 volumes and 64 interfaces. Active hardware interfaces have priority when trimming; unnamed or invalid rows are excluded. Both the permissions checks and the 0.1.1 DOM refresh fix apply to new categories.
 
-Target: MeshCentral **1.3.2**. No core patches, extra service, relay, database or endpoint executable.
+Target: MeshCentral **1.3.2**. No core patches, extra service, relay or endpoint executable. Live remains memory-only. History uses a plugin-private SQLite database.
 
 ## Verified integration
 

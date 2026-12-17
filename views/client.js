@@ -46,7 +46,7 @@ module.exports.attach = function (obj) {
         if (previous) {
             s.node = previous.node; s.data = previous.data.slice(-150); s.cutoff = previous.cutoff;
             s.interval = previous.interval; s.period = previous.period; s.paused = previous.paused; s.cutoffs = previous.cutoffs || {};
-            s.scrollTop = previous.scrollTop || 0;
+            s.scrollTop = previous.scrollTop || 0; s.historyMode=previous.historyMode; s.historyUI=previous.historyUI;
             s.status = previous.status; s.accumulated = previous.accumulated; s.collapsed = previous.collapsed || {};
             s.diskId = previous.diskId; s.interfaceId = previous.interfaceId; s.showInterfaces = previous.showInterfaces;
         }
@@ -102,7 +102,7 @@ module.exports.attach = function (obj) {
             var style = add('style', s.root);
             style.textContent = ':host{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;color:#202b3c;font:13px system-ui,sans-serif;--panel:#fff;--line:#dce3ed;--cpu:#2878d7;--ram:#a358ce;--muted:#607086;--bg:#f4f6fa}'+
                 ':host([data-dark]){color:#e4eaf3;--panel:#1b2432;--line:#334052;--cpu:#66b2ff;--ram:#cd99ee;--muted:#a3b2c7;--bg:#121a25}'+
-                '.viewport{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--line) var(--bg)}.viewport::-webkit-scrollbar{width:10px}.viewport::-webkit-scrollbar-track{background:var(--bg)}.viewport::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--bg);border-radius:8px}'+
+                '.viewport{overflow-anchor:none;flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--line) var(--bg)}.viewport::-webkit-scrollbar{width:10px}.viewport::-webkit-scrollbar-track{background:var(--bg)}.viewport::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--bg);border-radius:8px}'+
                 '*{box-sizing:border-box}[hidden]{display:none!important}.shell{padding:16px 16px 32px;width:100%;max-width:1800px;margin:auto;background:var(--bg)}'+
                 '.toolbar,.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.toolbar{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0;margin-top:-10px;margin-bottom:16px}.brand{font-size:18px;margin-right:auto;font-weight:650}'+
                 'button,select{font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;max-width:100%}button:hover{border-color:var(--cpu)}'+
@@ -205,6 +205,7 @@ module.exports.attach = function (obj) {
             add('span', filter, words.showAll);
             checkbox.onchange = function () { s.showInterfaces = checkbox.checked; draw(); };
             s.netPanel.list = add('table', interfaces);
+            if(api.historyMount)api.historyMount(s,stop,sync);
             fitViewport();
             draw();
             s.viewport.scrollTop = s.scrollTop || 0;
@@ -413,6 +414,7 @@ module.exports.attach = function (obj) {
         function loadColor(element, value) { element.className = 'value ' + (value >= 90 ? 'load-high' : value >= 75 ? 'load-elevated' : 'load-normal'); }
         function draw() {
             if (!s.root || !s.mounted.isConnected) return;
+            if(s.historyMode && s.historyDraw)s.historyDraw();
             s.mounted.toggleAttribute('data-dark', document.body.classList.contains('night'));
             var now = Date.now();
             s.data = s.data.filter(function (x) { return x.timestamp > now - 300000 && x.timestamp > s.cutoff; }).slice(-150);
@@ -473,6 +475,7 @@ module.exports.attach = function (obj) {
                 Object.keys(s.cutoffs).forEach(function (id) { if (s.cutoffs[id] <= Date.now() - 300000) delete s.cutoffs[id]; });
                 s.scrollTop = 0; if (s.viewport) s.viewport.scrollTop = 0;
                 s.cutoff = s.cutoffs[node] || 0; s.status = 'empty'; s.paused = false; s.lastResponse = 0; s.missingSince = null;
+                if(s.historyReset)s.historyReset();
             }
             // registerPluginTab reparses all pages with innerHTML += (including EventLog).
             // Recover our Shadow DOM without replacing any host methods or other plugin elements.
@@ -481,6 +484,14 @@ module.exports.attach = function (obj) {
             var tab = document.getElementById('p19ph-meshPerformance');
             var visible = !!(host && tab && tab.classList.contains('on') && host.getClientRects().length &&
                 typeof xxcurrentView !== 'undefined' && xxcurrentView === 19 && !document.hidden);
+            if (s.historyMode) {
+                stop('tab-switch');
+                if (!visible && s.historyWatching) {
+                    send('history-close');
+                    s.historyWatching = false;
+                } else if (visible && !s.historyWatching && s.historyReload) s.historyReload();
+                return;
+            }
             if (s.paused || document.hidden || (typeof xxcurrentView !== 'undefined' && xxcurrentView !== 19)) {
                 stop(s.paused ? 'pause' : document.hidden ? 'hidden' : 'tab-switch'); s.missingSince = null; return;
             }
@@ -507,6 +518,7 @@ module.exports.attach = function (obj) {
             s.refreshTimer = setTimeout(function () { s.refreshTimer = null; sync(); }, 0);
         };
         api.accept = function (message) {
+            if(message.op && message.op.startsWith('history-')){if(s.historyAccept)s.historyAccept(message);return;}
             if (message.nodeid !== s.node || !s.active) return;
             if (message.status === 'expired') {
                 debug('lease-expired'); s.active = false; s.reconnecting = true; sync(); draw(); return;

@@ -1,0 +1,237 @@
+{
+  "kind": "Synthetic, single-process worker benchmark",
+  "node": "v24.22.1",
+  "rssNote": "Workers share process RSS; worker heap is reported separately",
+  "runs": [
+    {
+      "devices": 50,
+      "scheduler": {
+        "simulatedSeconds": 180,
+        "requests": 232,
+        "peakInflight": 6,
+        "elapsedMs": 45.75479999999999,
+        "liveInterval": 3
+      },
+      "samples": 150,
+      "elapsedMs": 83.78969999999998,
+      "samplesPerSecond": 1790.1961696962758,
+      "queryMs": 1.6406000000000063,
+      "cpuMicros": {
+        "user": 172000,
+        "system": 63000
+      },
+      "mainHeapBytes": 8333232,
+      "processRss": 79691776,
+      "eventLoopMeanMs": 15.335424,
+      "eventLoopMaxMs": 16.777215,
+      "maxQueue": 32,
+      "syntheticPayloadBytes": 99276,
+      "storage": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797494142684,
+        "lastCleanup": null,
+        "workerHeapBytes": 7272888,
+        "workerCpuMicros": {
+          "user": 125000,
+          "system": 46000
+        },
+        "measurementsToday": 150,
+        "databaseBytes": 4096,
+        "walBytes": 1792232,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 100,
+      "scheduler": {
+        "simulatedSeconds": 180,
+        "requests": 447,
+        "peakInflight": 10,
+        "elapsedMs": 36.11579999999992,
+        "liveInterval": 3
+      },
+      "samples": 300,
+      "elapsedMs": 134.28910000000002,
+      "samplesPerSecond": 2233.9862282195645,
+      "queryMs": 1.018699999999967,
+      "cpuMicros": {
+        "user": 125000,
+        "system": 62000
+      },
+      "mainHeapBytes": 8017576,
+      "processRss": 81612800,
+      "eventLoopMeanMs": 13.84448,
+      "eventLoopMaxMs": 16.146431,
+      "maxQueue": 32,
+      "syntheticPayloadBytes": 198582,
+      "storage": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797494142970,
+        "lastCleanup": null,
+        "workerHeapBytes": 7420512,
+        "workerCpuMicros": {
+          "user": 93000,
+          "system": 62000
+        },
+        "measurementsToday": 300,
+        "databaseBytes": 4096,
+        "walBytes": 3951112,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 300,
+      "scheduler": {
+        "simulatedSeconds": 180,
+        "requests": 1219,
+        "peakInflight": 13,
+        "elapsedMs": 129.14599999999996,
+        "liveInterval": 3
+      },
+      "samples": 900,
+      "elapsedMs": 345.15650000000005,
+      "samplesPerSecond": 2607.5128238929296,
+      "queryMs": 2.0778000000000247,
+      "cpuMicros": {
+        "user": 407000,
+        "system": 172000
+      },
+      "mainHeapBytes": 7854544,
+      "processRss": 90738688,
+      "eventLoopMeanMs": 14.856005818181819,
+      "eventLoopMaxMs": 20.791295,
+      "maxQueue": 32,
+      "syntheticPayloadBytes": 596400,
+      "storage": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797494143433,
+        "lastCleanup": null,
+        "workerHeapBytes": 8766400,
+        "workerCpuMicros": {
+          "user": 218000,
+          "system": 125000
+        },
+        "measurementsToday": 900,
+        "databaseBytes": 4153344,
+        "walBytes": 4585592,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 500,
+      "scheduler": {
+        "simulatedSeconds": 180,
+        "requests": 1976,
+        "peakInflight": 16,
+        "elapsedMs": 611.9001000000001,
+        "liveInterval": 3
+      },
+      "samples": 1500,
+      "elapsedMs": 656.8891000000001,
+      "samplesPerSecond": 2283.490470461452,
+      "queryMs": 2.876499999999851,
+      "cpuMicros": {
+        "user": 922000,
+        "system": 250000
+      },
+      "mainHeapBytes": 15546008,
+      "processRss": 103800832,
+      "eventLoopMeanMs": 14.255172266666667,
+      "eventLoopMaxMs": 24.575999,
+      "maxQueue": 32,
+      "syntheticPayloadBytes": 994218,
+      "storage": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797494144288,
+        "lastCleanup": null,
+        "workerHeapBytes": 8604144,
+        "workerCpuMicros": {
+          "user": 453000,
+          "system": 156000
+        },
+        "measurementsToday": 1500,
+        "databaseBytes": 5996544,
+        "walBytes": 5413712,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 1000,
+      "scheduler": {
+        "simulatedSeconds": 180,
+        "requests": 2874,
+        "peakInflight": 16,
+        "elapsedMs": 1100.5585999999994,
+        "liveInterval": 3
+      },
+      "samples": 3000,
+      "elapsedMs": 2815.5814,
+      "samplesPerSecond": 1065.4992961666815,
+      "queryMs": 2.484799999999268,
+      "cpuMicros": {
+        "user": 2735000,
+        "system": 1078000
+      },
+      "mainHeapBytes": 16400784,
+      "processRss": 121643008,
+      "eventLoopMeanMs": 15.765804836158193,
+      "eventLoopMaxMs": 45.580287,
+      "maxQueue": 32,
+      "syntheticPayloadBytes": 1988766,
+      "storage": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797494148020,
+        "lastCleanup": null,
+        "workerHeapBytes": 8932888,
+        "workerCpuMicros": {
+          "user": 1546000,
+          "system": 906000
+        },
+        "measurementsToday": 3000,
+        "databaseBytes": 12754944,
+        "walBytes": 5627952,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    }
+  ],
+  "thirty-days": {
+    "queryMs": 11.417700000001787,
+    "points": 721,
+    "resolution": 3600000
+  },
+  "year": {
+    "queryMs": 80.32289999999921,
+    "points": 1199,
+    "resolution": 3600000
+  },
+  "longRange": {
+    "writes": 51960,
+    "elapsedMs": 19842.3673,
+    "storage": {
+      "status": "ready",
+      "lastError": null,
+      "lastAggregation": 1797494168247,
+      "lastCleanup": 1797494168247,
+      "workerHeapBytes": 8886408,
+      "workerCpuMicros": {
+        "user": 6953000,
+        "system": 5968000
+      },
+      "measurementsToday": 1462,
+      "databaseBytes": 54546432,
+      "walBytes": 4556752,
+      "sharedBytes": 32768,
+      "backupBytes": 0
+    }
+  }
+}

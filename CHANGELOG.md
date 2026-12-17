@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — Performance History
+
+- Add opt-in domain/group background policies sharing the Live sampler, with jitter, concurrency limits, timeouts and backoff.
+- Persist filtered metrics in a private SQLite WAL database with Worker-owned SQL, transactional weighted aggregates, configurable retention, bounded queues and consistent backups.
+- Add native Performance Settings, Live/History switching, offline-device history, bounded range queries, metric/entity selectors, tooltips and drag-to-zoom.
+- Add default-denied History/settings/deletion permissions, node/domain reauthorization, CSRF protection, settings revisions and audit records.
+- Preserve the existing collector protocol, Live layout, scrolling and direct plugin-feed updates.
+
+
 ## 0.2.7 — Performance tab scrolling
 
 - Fit a plugin-owned scroll viewport between the actual MeshCentral content boundary and footer, and recalculate it when the window or host layout changes.

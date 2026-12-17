@@ -1,0 +1,227 @@
+﻿<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Performance Settings</title>
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 0;
+        padding: 20px;
+        color: #213047;
+        background: #f4f6fa;
+      }
+      body.dark {
+        color: #e4eaf3;
+        background: #121a25;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+      }
+      form,
+      section {
+        border: 1px solid #71809655;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 16px 0;
+        background: #ffffff0a;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      label {
+        display: block;
+        margin: 12px 0;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 1px solid #71809688;
+        border-radius: 6px;
+        padding: 7px;
+      }
+      select option {
+        color: #213047;
+      }
+      select[multiple] {
+        display: block;
+        width: 100%;
+        height: 160px;
+      }
+      input[type="number"] {
+        width: 120px;
+        margin-left: 12px;
+      }
+      button {
+        cursor: pointer;
+        margin: 8px 8px 0 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 12px ui-monospace;
+      }
+      small {
+        display: block;
+        margin-top: 8px;
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Performance Settings</h1>
+      <p id="notice"></p>
+      <form method="post" action="pluginadmin.ashx?pin=performance" id="form">
+        <input type="hidden" name="csrf" /><input
+          type="hidden"
+          name="revision"
+        /><input type="hidden" name="settings" /><input
+          type="hidden"
+          name="action"
+          value="save"
+        />
+        <div id="fields"></div>
+        <button id="save" type="submit">Save</button
+        ><button type="submit" id="backup">Consistent SQLite backup</button
+        ><small id="backupHelp"></small>
+      </form>
+      <section>
+        <h2 id="health">History storage and collection</h2>
+        <pre id="stats"></pre>
+        <pre id="errors"></pre>
+      </section>
+    </main>
+    <script>
+      const data = "__PERFORMANCE_SETTINGS_DATA__";
+      const ru = /^ru/i.test(data.lang),
+        form = document.getElementById("form"),
+        policy = data.policy;
+      try {
+        document.body.classList.toggle(
+          "dark",
+          parent.document.body.classList.contains("night"),
+        );
+      } catch (_) {}
+      const text = ru
+        ? {
+            enabled: "Постоянный мониторинг",
+            groups: "Группы устройств",
+            excluded: "Исключённые компьютеры",
+            interval: "Интервал, секунды",
+            categories: "Категории",
+            rawDays: "Исходные данные, дней",
+            fiveDays: "Пятиминутные агрегаты, дней",
+            hourDays: "Часовые агрегаты, дней",
+            maxBytes: "Лимит хранилища, ГБ",
+            concurrency: "Параллельные запросы",
+            jitter: "Jitter, доля интервала",
+            diagnostics: "Диагностика",
+          }
+        : {
+            enabled: "Continuous monitoring",
+            groups: "Device groups",
+            excluded: "Excluded computers",
+            interval: "Interval, seconds",
+            categories: "Categories",
+            rawDays: "Raw retention, days",
+            fiveDays: "Five-minute retention, days",
+            hourDays: "Hourly retention, days",
+            maxBytes: "Storage limit, GiB",
+            concurrency: "Concurrent requests",
+            jitter: "Jitter, interval fraction",
+            diagnostics: "Diagnostics",
+          };
+      document.getElementById("notice").textContent = ru
+        ? "Постоянный мониторинг по умолчанию выключен. Выберите группы и сохраните настройки."
+        : "Continuous monitoring is disabled by default. Select groups and save the policy.";
+      document.getElementById("save").textContent = ru ? "Сохранить" : "Save";
+      document.getElementById("backup").textContent = ru
+        ? "Согласованная резервная копия SQLite"
+        : "Consistent SQLite backup";
+      document.getElementById("backupHelp").textContent = ru
+        ? "Копия включает все домены. Доступна полному администратору корневого домена. Копии учитываются в лимите хранилища."
+        : "The backup includes all domains and requires a full root-domain administrator. Backup files count toward the storage limit.";
+      const controls = {};
+      for (const key of Object.keys(text)) {
+        const label = document.createElement("label");
+        label.textContent = text[key];
+        document.getElementById("fields").append(label);
+        let input;
+        if (["groups", "excluded", "categories", "interval"].includes(key)) {
+          input = document.createElement("select");
+          input.multiple = key !== "interval";
+          const options =
+            key === "groups"
+              ? data.groups
+              : key === "excluded"
+                ? data.devices
+                : key === "categories"
+                  ? ["cpu", "memory", "disks", "volumes", "network"].map(
+                      (id) => ({ id, name: id }),
+                    )
+                  : [30, 60, 120, 300].map((id) => ({ id, name: String(id) }));
+          for (const entry of options) {
+            const option = document.createElement("option");
+            option.value = entry.id;
+            option.textContent = entry.name;
+            option.selected = Array.isArray(policy[key])
+              ? policy[key].includes(entry.id)
+              : policy[key] === entry.id;
+            input.append(option);
+          }
+        } else {
+          input = document.createElement("input");
+          input.type = typeof policy[key] === "boolean" ? "checkbox" : "number";
+          if (input.type === "checkbox") input.checked = policy[key];
+          else
+            input.value =
+              key === "maxBytes" ? policy[key] / 1024 ** 3 : policy[key];
+          input.step = key === "jitter" || key === "maxBytes" ? "0.01" : "1";
+        }
+        if (key === "maxBytes") input.disabled = data.globalSettingsReadOnly;
+        label.append(input);
+        controls[key] = input;
+      }
+      form.elements.csrf.value = data.csrf;
+      form.elements.revision.value = policy.revision;
+      document.getElementById("backup").onclick = () =>
+        (form.elements.action.value = "backup");
+      form.onsubmit = () => {
+        const result = {};
+        for (const [key, input] of Object.entries(controls))
+          result[key] =
+            input.type === "checkbox"
+              ? input.checked
+              : input.multiple
+                ? [...input.selectedOptions].map((o) => o.value)
+                : Number(input.value);
+        result.maxBytes = Math.round(result.maxBytes * 1024 ** 3);
+        form.elements.settings.value = JSON.stringify(result);
+      };
+      document.getElementById("stats").textContent = JSON.stringify(
+        { ...data.storage, ...data.statistics },
+        null,
+        2,
+      );
+      document.getElementById("errors").textContent = JSON.stringify(
+        data.errors,
+        null,
+        2,
+      );
+    </script>
+  </body>
+</html>
