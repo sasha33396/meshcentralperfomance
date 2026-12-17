@@ -46,6 +46,7 @@ module.exports.attach = function (obj) {
         if (previous) {
             s.node = previous.node; s.data = previous.data.slice(-150); s.cutoff = previous.cutoff;
             s.interval = previous.interval; s.period = previous.period; s.paused = previous.paused; s.cutoffs = previous.cutoffs || {};
+            s.scrollTop = previous.scrollTop || 0;
             s.status = previous.status; s.accumulated = previous.accumulated; s.collapsed = previous.collapsed || {};
             s.diskId = previous.diskId; s.interfaceId = previous.interfaceId; s.showInterfaces = previous.showInterfaces;
         }
@@ -79,16 +80,31 @@ module.exports.attach = function (obj) {
             if (text !== undefined) e.textContent = text;
             parent.appendChild(e); return e;
         }
+        function fitViewport() {
+            if (!s.mounted || !s.viewport || !s.mounted.getClientRects().length) return;
+            var top = s.mounted.getBoundingClientRect().top;
+            var bottom = window.innerHeight;
+            var column = document.getElementById('column_l');
+            if (column) bottom = Math.min(bottom, column.getBoundingClientRect().bottom);
+            var footer = document.getElementById('footer');
+            if (footer && footer.getClientRects().length) bottom = Math.min(bottom, footer.getBoundingClientRect().top);
+            var height = Math.max(0, bottom - top);
+            if (height !== s.viewportHeight) {
+                s.viewportHeight = height;
+                s.mounted.style.height = height + 'px';
+            }
+        }
         function mount(host) {
             debug('dom-recreated', { measurements: s.data.length });
             s.mounted = host;
             s.root = host.shadowRoot || host.attachShadow({ mode: 'open' });
             s.root.replaceChildren();
             var style = add('style', s.root);
-            style.textContent = ':host{display:block;color:#202b3c;font:13px system-ui,sans-serif;--panel:#fff;--line:#dce3ed;--cpu:#2878d7;--ram:#a358ce;--muted:#607086;--bg:#f4f6fa}'+
+            style.textContent = ':host{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;color:#202b3c;font:13px system-ui,sans-serif;--panel:#fff;--line:#dce3ed;--cpu:#2878d7;--ram:#a358ce;--muted:#607086;--bg:#f4f6fa}'+
                 ':host([data-dark]){color:#e4eaf3;--panel:#1b2432;--line:#334052;--cpu:#66b2ff;--ram:#cd99ee;--muted:#a3b2c7;--bg:#121a25}'+
-                '*{box-sizing:border-box}[hidden]{display:none!important}.shell{padding:16px;max-width:1800px;margin:auto;background:var(--bg)}'+
-                '.toolbar,.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.toolbar{margin-bottom:16px}.brand{font-size:18px;margin-right:auto;font-weight:650}'+
+                '.viewport{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--line) var(--bg)}.viewport::-webkit-scrollbar{width:10px}.viewport::-webkit-scrollbar-track{background:var(--bg)}.viewport::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--bg);border-radius:8px}'+
+                '*{box-sizing:border-box}[hidden]{display:none!important}.shell{padding:16px 16px 32px;width:100%;max-width:1800px;margin:auto;background:var(--bg)}'+
+                '.toolbar,.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.toolbar{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0;margin-top:-10px;margin-bottom:16px}.brand{font-size:18px;margin-right:auto;font-weight:650}'+
                 'button,select{font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;max-width:100%}button:hover{border-color:var(--cpu)}'+
                 '.status{font-size:12px;color:var(--muted)}.status.online{color:#168660}.error{color:#de6464!important}.meta{display:flex;gap:16px;flex-wrap:wrap;margin:-6px 0 16px;color:var(--muted);font-size:12px}'+
                 '.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}'+
@@ -104,7 +120,11 @@ module.exports.attach = function (obj) {
                 '.interface-list{margin-top:16px}.interface-list table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}.interface-list td,.interface-list th{text-align:left;padding:9px 4px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}'+
                 '@media(max-width:1000px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}'+
                 '@media(max-width:640px){.shell{padding:10px}.overview,.cards,.plots{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{gap:8px}.brand{width:100%}.value{font-size:27px}.section-head select{min-width:0}canvas{height:180px}}';
-            var shell = add('section', s.root); shell.className = 'shell';
+            s.viewport = add('div', s.root); s.viewport.className = 'viewport';
+            s.viewport.tabIndex = 0; s.viewport.setAttribute('aria-label', 'Performance Monitor');
+            s.viewport.onscroll = function () { s.scrollTop = s.viewport.scrollTop; };
+            s.viewportHeight = null;
+            var shell = add('section', s.viewport); shell.className = 'shell';
             var bar = add('div', shell); bar.className = 'toolbar';
             add('strong', bar, 'Performance Monitor').className = 'brand';
             s.statusEl = add('span', bar); s.statusEl.className = 'status'; s.statusEl.setAttribute('role', 'status');
@@ -185,7 +205,9 @@ module.exports.attach = function (obj) {
             add('span', filter, words.showAll);
             checkbox.onchange = function () { s.showInterfaces = checkbox.checked; draw(); };
             s.netPanel.list = add('table', interfaces);
+            fitViewport();
             draw();
+            s.viewport.scrollTop = s.scrollTop || 0;
         }
         function format(value, unit, decimals) {
             return Number.isFinite(value) ? value.toFixed(decimals === undefined ? 1 : decimals) + (unit || '') : '—';
@@ -449,11 +471,13 @@ module.exports.attach = function (obj) {
             if (node && node !== s.node) {
                 stop('device-switch'); debug('device-switch'); s.node = node; s.data = []; s.diskId = null; s.interfaceId = null;
                 Object.keys(s.cutoffs).forEach(function (id) { if (s.cutoffs[id] <= Date.now() - 300000) delete s.cutoffs[id]; });
+                s.scrollTop = 0; if (s.viewport) s.viewport.scrollTop = 0;
                 s.cutoff = s.cutoffs[node] || 0; s.status = 'empty'; s.paused = false; s.lastResponse = 0; s.missingSince = null;
             }
             // registerPluginTab reparses all pages with innerHTML += (including EventLog).
             // Recover our Shadow DOM without replacing any host methods or other plugin elements.
             if (host && (host !== s.mounted || !host.shadowRoot)) mount(host);
+            fitViewport();
             var tab = document.getElementById('p19ph-meshPerformance');
             var visible = !!(host && tab && tab.classList.contains('on') && host.getClientRects().length &&
                 typeof xxcurrentView !== 'undefined' && xxcurrentView === 19 && !document.hidden);
@@ -502,9 +526,10 @@ module.exports.attach = function (obj) {
         function hide() { stop('pagehide'); }
         document.addEventListener('visibilitychange', sync);
         window.addEventListener('pagehide', hide);
+        window.addEventListener('resize', fitViewport);
         window.__meshPerformanceCleanup = function () {
             stop('bootstrap'); s.disposed = true; clearInterval(timer); clearTimeout(s.refreshTimer);
-            document.removeEventListener('visibilitychange', sync); window.removeEventListener('pagehide', hide);
+            document.removeEventListener('visibilitychange', sync); window.removeEventListener('pagehide', hide); window.removeEventListener('resize', fitViewport);
         };
     };
     obj.onDeviceRefreshEnd = function () {

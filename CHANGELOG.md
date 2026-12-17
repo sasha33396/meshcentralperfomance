@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7 — Performance tab scrolling
+
+- Fit a plugin-owned scroll viewport between the actual MeshCentral content boundary and footer, and recalculate it when the window or host layout changes.
+- Keep the toolbar sticky, prevent horizontal scrolling, style light/dark scrollbars, and preserve the scroll offset across metrics and device-card reconstruction.
+- Leave card design, agent modules and subscription behavior unchanged.
+
+
 ## 0.2.6 — UI redesign
 
 - Add compact overview cards, equal CPU/RAM charts, collapsible logical processors, and full-width disk/network sections.

@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const harness = require('./helpers/client-harness');
@@ -18,7 +18,7 @@ test('ten minutes at 3s with card refresh every 60s keeps a moving five-minute w
     f.advance(1000);
     assert.equal(f.api.state.data.length, 100);
     assert.equal(f.messages.filter(x => x.op === 'subscribe').length, 1);
-    assert.equal(f.intervals(), 1); assert.equal(f.listeners(), 2);
+    assert.equal(f.intervals(), 1); assert.equal(f.listeners(), 3);
 });
 test('missing DOM and active class settle before checking a real tab switch', () => {
     const f = harness(); f.receive({ sample: f.sample() });
@@ -72,7 +72,7 @@ test('bootstrap, single-point charts, fills, tooltip, CPU meter and themes', () 
     f.env.document.body.classList.remove('night'); f.advance(1000); assert.equal(s.mounted.hasAttribute('data-dark'), false);
     f.env.userinfo = null;
     for (let i = 0; i < 10; i++) { f.api.onWebUIStartupEnd(); f.api.onDeviceRefreshEnd(); f.advance(10); }
-    s = f.api.state; assert.equal(s.data.length, 1); assert.equal(f.intervals(), 1); assert.equal(f.listeners(), 2);
+    s = f.api.state; assert.equal(s.data.length, 1); assert.equal(f.intervals(), 1); assert.equal(f.listeners(), 3);
     f.env.window.__meshPerformanceCleanup(); assert.equal(f.timers.size, 0); assert.equal(f.listeners(), 0);
 });
 test('debug is opt-in and logs contain only event/reason/count, never transport identifiers', () => {
@@ -104,5 +104,19 @@ test('redesigned UI reuses processor tiles and preserves collapsed sections acro
     assert.equal(f.api.state.accumulated, true);
     assert.equal(f.api.state.root.querySelector('.processor-section').open, false);
     assert.equal(f.api.state.root.querySelectorAll('canvas').length, 5);
+    assert.equal(f.intervals(), 1);
+});
+
+
+test('Performance preserves its own scroll offset across metrics and card reconstruction', () => {
+    const f = harness(); f.receive({sample:f.sample()});
+    const state = f.api.state;
+    state.viewport.scrollTop = 320; state.viewport.onscroll();
+    f.advance(3000); f.receive({sample:f.sample()});
+    assert.equal(state.viewport.scrollTop, 320);
+    f.refresh(); f.advance(0);
+    assert.equal(state.viewport.scrollTop, 320);
+    f.api.onWebUIStartupEnd(); f.api.onDeviceRefreshEnd(); f.advance(0);
+    assert.equal(f.api.state.viewport.scrollTop, 320);
     assert.equal(f.intervals(), 1);
 });
