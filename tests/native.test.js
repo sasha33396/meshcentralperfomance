@@ -7,8 +7,15 @@ const source = fs.readFileSync('modules_meshcore/win-performance-native.js', 'ut
 
 function nativeFixture(pointerSize = 8) {
     let rows = [], frees = 0, closes = 0, removes = 0, diskNames = ['0 C:', '1 D:'], pdhFailure = false, badRow = false;
-    const timers = [];
+    const timers = new Map(), pendingPdh = [];
+    let deferPdh = false;
     function variable(buffer, target) {
+        if (buffer.length === 1352) {
+            // MeshAgent's Buffer hex conversion returns uppercase.
+            buffer.slice = (start, end) => ({
+                toString: encoding => Buffer.prototype.toString.call(buffer, encoding, start, end).toUpperCase()
+            });
+        }
         return { buffer, target, toBuffer: () => buffer, Deref(offset, length) {
             if (length === undefined) return this.target;
             if (this.pointers && this.pointers[offset]) return { Deref: () => this.pointers[offset] };
@@ -38,7 +45,6 @@ function nativeFixture(pointerSize = 8) {
         PdhOpenQueryW(a, b, out) { out.target = {}; return ok; },
         PdhCloseQuery() { closes++; return ok; },
         PdhRemoveCounter() { removes++; return ok; },
-        PdhCollectQueryData() { return pdhFailure ? value(-1) : ok; },
         PdhAddEnglishCounterW(q, path, z, out) { out.target = path; return ok; },
         PdhGetCounterInfoW(handle, z, size, info) {
             if (!info) { size.buffer.writeUInt32LE(128); return more; }
@@ -62,22 +68,40 @@ function nativeFixture(pointerSize = 8) {
             name.buffer.write('Том', 'utf16le'); fsName.buffer.write('NTFS', 'utf16le'); return value(1);
         }
     };
+    methods.PdhCollectQueryData = { async() {
+        return { then(resolve) {
+            if (deferPdh) pendingPdh.push(resolve);
+            else resolve(pdhFailure ? value(-1) : ok);
+        } };
+    } };
     const gm = { PointerSize: pointerSize, CreatePointer: () => variable(Buffer.alloc(pointerSize)),
         CreateVariable(arg) {
             if (typeof arg === 'number') return variable(Buffer.alloc(arg));
             const result = variable(Buffer.from(arg + '\0', 'utf16le')); result.text = arg; return result;
         }, CreateNativeProxy: () => ({ CreateMethod(name) { this[name] = methods[name]; } }) };
     const exports = {};
-    vm.runInNewContext(source, { exports, require: () => gm, setTimeout: fn => timers.push(fn) });
-    return { native: exports, timers, rows: value => { rows = value; }, names: value => { diskNames = value; },
+    vm.runInNewContext(source, { exports, require: () => gm,
+        setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
+        clearTimeout: fn => timers.delete(fn) });
+    return { native: exports, rows: value => { rows = value; }, names: value => { diskNames = value; },
+        runTimer(delay) {
+            const entry = [...timers].find(([, ms]) => ms === delay);
+            assert.ok(entry, 'No timer for ' + delay + ' ms');
+            const [fn] = entry;
+            timers.delete(fn);
+            fn();
+        },
+        deferPdh: () => { deferPdh = true; }, completePdh: () => pendingPdh.shift()(ok),
         failPdh: () => { pdhFailure = true; }, badRows: () => { badRow = true; },
         frees: () => frees, closes: () => closes, removes: () => removes };
 }
 test('network uses exact uint64 deltas, elapsed time and safe reset/reconnect handling', () => {
     const f = nativeFixture(), base = 2n ** 63n + 0xfffffffen;
-    function set(rx, tx, up = true) { f.rows([{ id: 1, rx, tx, up }]); }
+    function set(rx, tx, up = true) { f.rows([{ id: 0xab, rx, tx, up }]); }
     set(base, base);
-    assert.equal(f.native.network(1000)[0].rx, null);
+    const first = f.native.network(1000)[0];
+    assert.equal(first.id, 'ab'.repeat(16));
+    assert.equal(first.rx, null);
     set(base + 4000n, base + 8000n);
     const next = f.native.network(5000)[0]; assert.equal(next.rx, 1000); assert.equal(next.tx, 2000);
     assert.equal(next.rxLink, 2000000000); assert.equal(next.txLink, 1000000000);
@@ -93,15 +117,36 @@ test('PDH expands localized instances, converts latency, and closes queries on s
     for (const size of [4, 8]) {
         const f = nativeFixture(size); let result;
         f.native.disks(x => { result = x; }); assert.equal(result, undefined);
-        f.timers.shift()();
+        f.runTimer(1000);
         assert.equal(result.length, 2); assert.equal(result[0].activity, 20); assert.equal(result[0].readMs, 15);
         assert.equal(result[0].readIops, 27); assert.equal(result[0].queue, 5); assert.equal(f.removes(), 8);
-        f.names(['2 E:']); f.native.disks(x => { result = x; }); f.timers.shift()();
+        f.names(['2 E:']); f.native.disks(x => { result = x; }); f.runTimer(1000);
         assert.equal(result[0].id, 'disk-2');
-        f.native.disks(x => { result = x; }); f.failPdh(); f.timers.shift()();
+        f.native.disks(x => { result = x; }); f.failPdh(); f.runTimer(1000);
         assert.equal(result, null); assert.equal(f.closes(), 3);
         f.native.disks(x => { result = x; }); assert.equal(result, null); assert.equal(f.closes(), 4);
     }
+});
+test('a stalled PDH call returns a partial sample and closes its query only after Windows responds', () => {
+    const f = nativeFixture(), results = [];
+    f.deferPdh();
+    f.native.disks(result => results.push(result));
+    f.runTimer(4000);
+    assert.deepEqual(results, [null]);
+    assert.equal(f.closes(), 0);
+    f.native.disks(result => results.push(result));
+    assert.deepEqual(results, [null, null]);
+    assert.equal(f.closes(), 0);
+    f.completePdh();
+    assert.deepEqual(results, [null, null]);
+    assert.equal(f.closes(), 1);
+});
+test('a disk sample that expires between readings closes its idle query', () => {
+    const f = nativeFixture(), results = [];
+    f.native.disks(result => results.push(result));
+    f.runTimer(4000);
+    assert.deepEqual(results, [null]);
+    assert.equal(f.closes(), 1);
 });
 test('volumes skip network drives, use Unicode metadata and cache for 45 seconds', () => {
     const f = nativeFixture(), rows = f.native.volumes(1000);

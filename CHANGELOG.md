@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 — Windows disk and network collection
+
+- Run PDH disk reads asynchronously and return the other measurements if a disk query exceeds its deadline.
+- Normalize network interface IDs so MeshAgent builds that emit uppercase hexadecimal IDs report adapters and transfer rates.
+
 ## 0.2.4 — Direct plugin downloads
 
 - Serve the archive directly from the plugin feed to avoid signed GitHub Release redirects in MeshCentral 1.3.2. Publish the verified ZIP and the manifest in one Git commit and retain a direct, versioned ZIP for rollback.

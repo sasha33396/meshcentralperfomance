@@ -74,17 +74,59 @@ function diskValue(key, value) {
     if (key === 'activity') return value <= 100 ? 100 - value : null;
     return key === 'readMs' || key === 'writeMs' ? value * 1000 : value;
 }
+var diskCollection = null;
 exports.disks = function (callback) {
-    var pdh, query, rows = [], counters = [], byId = Object.create(null);
+    if (diskCollection) { callback(null); return; }
+    var pdh, query, deadline, sampleTimer, rows = [], counters = [], byId = Object.create(null);
+    function respond(result) {
+        if (!callback) return;
+        var done = callback;
+        callback = null;
+        if (deadline != null) clearTimeout(deadline);
+        if (sampleTimer != null) clearTimeout(sampleTimer);
+        done(result);
+    }
     function finish(result) {
         try { if (query) pdh.PdhCloseQuery(query); }
         catch (_) { result = null; }
         query = null;
-        callback(result);
+        diskCollection = null;
+        respond(result);
+    }
+    function collect(baseline) {
+        if (!callback) { finish(null); return; }
+        try {
+            diskCollection = pdh.PdhCollectQueryData.async(query);
+            diskCollection.then(function (collected) {
+                if (!callback || status(collected)) { finish(null); return; }
+                if (baseline) {
+                    // Older MeshAgent builds need the timer handle to stay reachable.
+                    sampleTimer = setTimeout(function () {
+                        sampleTimer = null;
+                        collect(false);
+                    }, 1000);
+                    return;
+                }
+                var result = null;
+                try {
+                    var value = GM.CreateVariable(16);
+                    counters.forEach(function (counter) {
+                        // DOUBLE | NOCAP100. The status DWORD precedes an aligned double.
+                        if (!status(pdh.PdhGetFormattedCounterValue(counter.handle, 0x8200, 0, value))) {
+                            var b = value.toBuffer(), state = b.readUInt32LE(0);
+                            if (state === 0 || state === 1) counter.row[counter.key] = diskValue(counter.key, b.readDoubleLE(8));
+                        }
+                    });
+                    result = rows;
+                } catch (_) {}
+                finish(result);
+            }, function () { finish(null); });
+        } catch (_) { finish(null); }
     }
     try {
         pdh = api('pdh.dll', ['PdhOpenQueryW', 'PdhCloseQuery', 'PdhAddEnglishCounterW', 'PdhGetCounterInfoW',
             'PdhExpandWildCardPathW', 'PdhAddCounterW', 'PdhRemoveCounter', 'PdhCollectQueryData', 'PdhGetFormattedCounterValue']);
+        if (typeof pdh.PdhCollectQueryData.async !== 'function') { respond(null); return; }
         var out = GM.CreatePointer();
         if (status(pdh.PdhOpenQueryW(0, 0, out))) throw new Error('PDH open');
         query = out.Deref();
@@ -105,24 +147,14 @@ exports.disks = function (callback) {
                 }
             });
         });
-        if (!counters.length || status(pdh.PdhCollectQueryData(query))) throw new Error('PDH baseline');
-        setTimeout(function () {
-            var result = null;
-            try {
-                if (!status(pdh.PdhCollectQueryData(query))) {
-                    var value = GM.CreateVariable(16);
-                    counters.forEach(function (counter) {
-                        // DOUBLE | NOCAP100. The status DWORD precedes an aligned double.
-                        if (!status(pdh.PdhGetFormattedCounterValue(counter.handle, 0x8200, 0, value))) {
-                            var b = value.toBuffer(), state = b.readUInt32LE(0);
-                            if (state === 0 || state === 1) counter.row[counter.key] = diskValue(counter.key, b.readDoubleLE(8));
-                        }
-                    });
-                    result = rows;
-                }
-            } catch (_) { result = null; }
-            finish(result);
-        }, 750);
+        if (!counters.length) { finish(null); return; }
+        // Keep the query alive until Windows returns, even if the sample is already sent.
+        deadline = setTimeout(function () {
+            deadline = null;
+            if (sampleTimer != null) finish(null);
+            else respond(null);
+        }, 4000);
+        collect(true);
     } catch (_) { finish(null); }
 };
 
@@ -171,7 +203,7 @@ exports.network = function (now, reset) {
         var result = [];
         for (var i = 0; i < count; i++) {
             var b = table.Deref(8 + i * 1352, 1352).toBuffer();
-            var id = b.slice(12, 28).toString('hex');
+            var id = b.slice(12, 28).toString('hex').toLowerCase();
             if (!/^[a-f0-9]{32}$/.test(id) || /^0+$/.test(id)) continue;
             var type = b.readUInt32LE(1128), up = b.readUInt32LE(1156) === 1;
             var rx = uint64(b, 1208), tx = uint64(b, 1280);
