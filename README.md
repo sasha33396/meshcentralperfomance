@@ -1,5 +1,9 @@
 # MeshCentral Performance Monitor
 
+![Performance Monitor — light theme](docs/images/performance-light.png)
+
+![Performance Monitor — dark theme](docs/images/performance-dark.png)
+
 [Русский](README.ru.md) · [Architecture](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/VALIDATION.md)
 
 Apache-2.0 plugin **0.2.4** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.

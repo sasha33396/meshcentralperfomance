@@ -48,7 +48,7 @@ async function run() {
  await wait(600);
  var api=pluginHandler.performance, s=api.state;
  check(s.active && s.data.length===100,'visible tab subscribes and renders history');
- check(s.root.querySelectorAll('canvas').length===7 && s.root.querySelectorAll('.core').length===4,'charts and logical CPU tiles');
+ check(s.root.querySelectorAll('canvas').length===5 && s.root.querySelectorAll('.core').length===4,'charts and logical CPU tiles');
  check(s.cards.cpu.canvas.getContext('2d').getImageData(40,12,10,120).data.some(function(n){return n>0;}),'Canvas contains plotted pixels');
  s.root.querySelectorAll('button')[0].click(); check(s.paused && !s.active,'pause unsubscribes');
  s.root.querySelectorAll('button')[0].click(); await wait(30); check(!s.paused && s.active,'resume subscribes');

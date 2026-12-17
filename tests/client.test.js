@@ -88,3 +88,21 @@ test('long measurement gaps form separate filled segments and visible isolated p
     assert.equal(ops.filter(op => op[0] === 'arc').length, 2);
     assert.equal(f.api.state.countEl.textContent, '2 / 100 samples');
 });
+
+test('redesigned UI reuses processor tiles and preserves collapsed sections across refresh and bootstrap', () => {
+    const f = harness();
+    f.receive({ sample: f.sample() });
+    const state = f.api.state, tile = state.coresEl.children[0];
+    f.advance(3000); f.receive({ sample: f.sample() });
+    assert.equal(state.coresEl.children[0], tile);
+    const section = state.root.querySelector('.processor-section');
+    section.open = false; section.ontoggle();
+    state.accumulated = true;
+    f.refresh(); f.advance(0);
+    assert.equal(state.root.querySelector('.processor-section').open, false);
+    f.api.onWebUIStartupEnd(); f.api.onDeviceRefreshEnd(); f.advance(0);
+    assert.equal(f.api.state.accumulated, true);
+    assert.equal(f.api.state.root.querySelector('.processor-section').open, false);
+    assert.equal(f.api.state.root.querySelectorAll('canvas').length, 5);
+    assert.equal(f.intervals(), 1);
+});

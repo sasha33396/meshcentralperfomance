@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.6 — UI redesign
+
+- Add compact overview cards, equal CPU/RAM charts, collapsible logical processors, and full-width disk/network sections.
+- Combine read/write and RX/TX traces with shared scales, retain gaps and tooltips, and offer an optional collected-interval axis.
+- Preserve selectors, collapsed sections and history across card rebuilds, reuse processor tiles, and support responsive light/dark RU/EN layouts with local SVG icons.
+- Keep the existing agent, subscriptions and direct ZIP update feed.
+
+
 ## 0.2.5 — Windows disk and network collection
 
 - Run PDH disk reads asynchronously and return the other measurements if a disk query exceeds its deadline.

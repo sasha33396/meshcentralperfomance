@@ -1,5 +1,9 @@
 # MeshCentral Performance Monitor
 
+![Performance Monitor — light theme](docs/images/performance-light.png)
+
+![Performance Monitor — dark theme](docs/images/performance-dark.png)
+
 [English](README.md) · [Архитектура](ARCHITECTURE.md) · [Установка и обновление](docs/OPERATIONS.md) · [Результаты проверок](docs/VALIDATION.md)
 
 Плагин **0.2.4**, Apache-2.0, для **MeshCentral 1.3.2**, Windows 10/11/Server. CPU, каждый логический процессор и физическая RAM собираются встроенным `sysinfo` через существующее соединение MeshAgent.
