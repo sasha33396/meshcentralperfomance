@@ -1,5 +1,14 @@
 # Installation, upgrade and rollback in MeshCentral 1.3.2
 
+## Dashboard upgrade and schema rollback (0.4.0)
+
+Before upgrading 0.3.0, use **Performance Settings → Consistent SQLite backup** and keep the downloaded schema-1 snapshot. Then select **Upgrade** in the native manager and refresh the browser. The private History database is migrated transactionally to schema 2; policies and historical rows remain. Enable `performance.can_view_dashboard` alongside Live/History permissions for ordinary users. Open **My Devices → Performance Overview**. No agent-core upload is required.
+
+For a complete rollback to 0.3.0 History, a **pre-upgrade schema-1 backup is required**. The 0.3.0 Worker rejects schema 2. Disable the plugin, preserve the current schema-2 history directory with its WAL/SHM together, restore the verified standalone schema-1 backup while no Worker is using it, and reinstall the pinned 0.3.0 manifest through Disable/Delete/Download Plugin/Install/Reload. Do not mix the preserved WAL with the restored backup. Restored History ends at the backup time; preserve the newer directory for returning to 0.4.0. A schema-2 backup alone cannot restore 0.3.0 History. This offline file restoration is an administrator maintenance operation; routine upgrades still use only the manager.
+
+Pinned rollback manifest: `https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/plugin-feed/versions/v0.3.0/config.json`. Recheck custom registration permissions after reinstall. Live-only 0.2.x leaves the schema-2 directory intact. Never change published tags.
+
+
 ## History operations (0.3.0)
 
 Upgrade through **My Server → Plugins → Performance Monitor → Upgrade**, then reload the browser. The agent module is unchanged. History starts disabled. Open the linked plugin name to reach **Performance Settings**, choose groups and save an enabled policy. Verify storage status and collection counters. New permissions must be granted explicitly to ordinary users.

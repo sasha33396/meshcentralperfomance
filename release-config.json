@@ -1,7 +1,7 @@
 {
   "name": "MeshCentral Performance Monitor",
   "shortName": "performance",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Live and persistent Windows performance monitoring over the existing MeshAgent connection.",
   "hasAdminPanel": true,
   "homepage": "https://github.com/sasha33396/meshcentralperfomance",

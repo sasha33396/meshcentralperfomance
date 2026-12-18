@@ -4,6 +4,7 @@ const fs = require('fs');
 const obj = {};
 require('../views/client').attach(obj);
 require('../views/history-client').attach(obj);
+require('../views/overview-client').attach(obj);
 const exportsText = Object.entries(obj).map(([name, fn]) => `pluginHandler.performance.${name} = ${fn.toString()};`).join('\n');
 // Prefer the actual 1.3.2 serialization/tab functions when its source path is supplied.
 let builder = '';

@@ -1,5 +1,12 @@
 # Verification and acceptance
 
+## Dashboard checks (0.4.0)
+
+Run `npm test`, `npm run check`, `npm run build`, then `node scripts/overview-load.js` using Node with built-in SQLite. For the native browser acceptance use `node scripts/overview-browser.js <path-to-playwright-core>` with `FIXTURE_URL` pointing to an isolated loopback MeshCentral on ports 49100–49999 and `scripts/history-feed.js` running on 49173. The browser test replaces only the local test plugin registration, creates 55 synthetic agentless nodes and seeds its private SQLite directory. Do not point it at production. Use the existing fixture account and `.research/scroll-data` setup described by the History fixture.
+
+Check ordinary-user grants, domains, revocation during pending SQL and group moves through `tests/overview.test.js`. Native browser checks cover both themes, three desktop sizes, resize, scrolling, row identity, search/pagination, device navigation, RU/EN and no requests for 31 seconds after closing or hiding the dashboard. Synthetic load results and limitations are recorded in VALIDATION.md.
+
+
 ## History tests
 
 Run `npm test`, `npm run check` and `npm run build`. Tests that exercise History need Node with `node:sqlite` and `worker_threads`. Production capability was verified on Node.js 24.22.1. Live remains supported when those optional facilities are absent.

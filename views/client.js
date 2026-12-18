@@ -518,6 +518,7 @@ module.exports.attach = function (obj) {
             s.refreshTimer = setTimeout(function () { s.refreshTimer = null; sync(); }, 0);
         };
         api.accept = function (message) {
+            if(message.op==='dashboard-result'){if(api.overviewReceive)api.overviewReceive(message);return;}
             if(message.op && message.op.startsWith('history-')){if(s.historyAccept)s.historyAccept(message);return;}
             if (message.nodeid !== s.node || !s.active) return;
             if (message.status === 'expired') {
@@ -540,9 +541,11 @@ module.exports.attach = function (obj) {
         window.addEventListener('pagehide', hide);
         window.addEventListener('resize', fitViewport);
         window.__meshPerformanceCleanup = function () {
+            if(window.__performanceOverviewCleanup)window.__performanceOverviewCleanup();
             stop('bootstrap'); s.disposed = true; clearInterval(timer); clearTimeout(s.refreshTimer);
             document.removeEventListener('visibilitychange', sync); window.removeEventListener('pagehide', hide); window.removeEventListener('resize', fitViewport);
         };
+        if(api.overviewStartup)api.overviewStartup();
     };
     obj.onDeviceRefreshEnd = function () {
         if (!pluginHandler.performance.refresh) pluginHandler.performance.onWebUIStartupEnd();

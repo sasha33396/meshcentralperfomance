@@ -1,5 +1,19 @@
 # MeshCentral Performance Monitor
 
+## Global Performance Dashboard 0.4.0
+
+Open **My Devices → Performance Overview** for an authorized fleet overview, fresh-only CPU/RAM means, online/offline and monitoring counts, sortable metrics, multi-group filters, 25/50/100-row server pagination and CPU/RAM sparklines for the last hour. Data refreshes every 30 seconds while the dashboard is visible. Rows retain DOM identity and scroll position. Click a computer to open its existing Performance tab.
+
+Ordinary users need all three grants on each device: `performance.can_view_dashboard`, `performance.can_view` and `performance.can_view_history`, plus native device/domain access. The new dashboard grant defaults to denied. Statistics and group choices include only authorized devices. The entry uses MeshCentral 1.3.2 page hooks without changing its source or global styles.
+
+CPU/RAM/disk warning/high defaults are 75/90%; free-space warning/critical defaults are 20/10%. Administrators can change them in Performance Settings. Network RX/TX uses the busiest active physical interface by RX+TX, identified in the row tooltip, without percentage coloring. Offline/stale metrics retain their measurement time and do not enter current means. High-load duration describes consecutive observed samples, not a confirmed incident.
+
+Upgrade normally through **My Server → Plugins → Upgrade**. MeshCore is unchanged. Before upgrading from 0.3.0, download a consistent SQLite backup for rollback: 0.4.0 adds schema 2; 0.3.0 cannot open schema 2. See [operations](docs/OPERATIONS.md) and [validation](docs/VALIDATION.md).
+
+![Overview, synthetic offline devices, light theme](docs/images/overview-light.png)
+![Overview, synthetic offline devices, dark theme](docs/images/overview-dark.png)
+
+
 ## Performance History 0.3.0
 
 The plugin supports independent Live and persistent History views. Continuous collection starts disabled. A full administrator opens **My Server → Plugins**, selects the **MeshCentral Performance Monitor** name, and configures **Performance Settings**. Select device groups, exclusions, categories and a 30/60/120/300-second interval. Save to enable background sampling. Closing all browser tabs leaves this policy active.
@@ -21,7 +35,7 @@ The new permissions `performance.can_view_history`, `performance.can_manage_sett
 
 [Русский](README.ru.md) · [Architecture](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/VALIDATION.md)
 
-Apache-2.0 plugin **0.3.0** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
+Apache-2.0 plugin **0.4.0** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
 
 Open device → **Plugins → Performance**. Refresh defaults to 3 seconds (2/3/5/10 available). Viewers share one stream at the fastest requested interval. Charts show five minutes, at most 150 points, with 1/3/5-minute views, min/mean/max, fills, single-point markers, hover tooltips, pause/clear, sample count and percentage CPU bars. RU/EN and host light/dark themes are supported.
 

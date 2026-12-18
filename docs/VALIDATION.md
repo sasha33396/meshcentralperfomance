@@ -1,5 +1,25 @@
 # MeshCentral Performance Monitor validation
 
+## Dashboard 0.4.0 validation
+
+The starting local main and public feed were 0.3.0. Production was not changed. The 68-test suite covers migration without raw-row loss, last-sample persistence, batched sparks, missing/zero values, offline means, ordinary-user default deny, cross-domain exclusion, cancellation, revocation after SQLite and group movement. Existing Live/History, sampler, scrolling and bootstrap tests remain passing.
+
+An isolated **real MeshCentral 1.3.2**, Node 24.22.1 and Chrome installed the candidate via its native plugin manager. Its native inventory contains 55 synthetic offline devices plus an earlier test device. Overview passed both themes at 1280x720, 1920x1080 and 2560x1440, resize, search, pagination, device-to-Performance navigation, stable scrolling and keyed row retention on refresh. Screenshots show synthetic offline data, not a real monitored fleet. RU/EN and two real 31-second observation windows verified no dashboard requests after close or visibility loss. EventLog 0.9.1 was installed through the native manager alongside Performance and Overview opened successfully. Candidate Disable/Delete/Install/Reload passed. The existing History native browser acceptance was rerun on 0.4.0 with EventLog installed: RU/EN, both themes, all three desktop sizes, stable scroll during graph/card refresh, Settings save, CSRF rejection and consistent backup download/open passed.
+
+Synthetic benchmark, Node 24.22.1, real SQLite Worker, mocked native ACL, no real agents: each inventory runs three full dashboard reads at page sizes 25/50/100, with two Worker operations per read. This is a short local benchmark, not a production capacity guarantee or memory soak.
+
+| Devices | Mean read ms | Max event-loop delay ms | Main heap MiB | Worker heap MiB | Max response bytes |
+| --- | --- | --- | --- | --- | --- |
+| 100 | 11.06 | 21.18 | 7.37 | 7.35 | 338481 |
+| 300 | 19.76 | 18.97 | 8.82 | 9.36 | 340482 |
+| 500 | 28.43 | 18.66 | 9.97 | 10.28 | 340847 |
+| 1000 | 30.20 | 25.40 | 6.99 | 10.06 | 341085 |
+
+CPU usage, shared process RSS, Worker CPU, database/WAL sizes and point counts are in [overview-load-results.json](overview-load-results.json). Worker RSS is shared with the host process; CPU totals include benchmark setup/aggregation and should not be read as sustained utilization. Repeat with `node scripts/overview-load.js`. For 1000 devices the visible 100-row response stays below 350 KiB; only visible-page sparks are returned.
+
+Migration seeds latest values from retained raw history. Old offline devices with only aggregate history can initially show no latest metrics until the next sample. Aggregate History is preserved. Native testing uses offline synthetic nodes, not a live 1000-agent fleet. Real-fleet throughput, production restart and prolonged leak testing remain operational checks.
+
+
 ## Performance History 0.3.0 validation
 
 The running production image was inspected read-only. It reports Node.js 24.22.1 and exposes `node:sqlite.DatabaseSync` and `worker_threads.Worker`. The installed plugin was 0.2.7. No production service, database, Docker configuration, firewall, certificates or installed agent was modified.

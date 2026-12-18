@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 → Global Performance Dashboard
+
+- Add an authorized fleet overview through native My Devices page hooks, with counters, searchable/filterable/sortable rows and server pagination.
+- Batch-read latest samples and visible-page hourly CPU/RAM sparks in the existing SQLite Worker; add transactional schema 1→2 migration and latest-sample persistence.
+- Add default-denied dashboard permission and repeated native/domain authorization before delivery; bound request rate, inventory and response size.
+- Add configurable load/free-space thresholds, explicit network-interface semantics and observed high-load duration.
+- Preserve keyed rows, filters, scroll and RU/EN light/dark styling; stop dashboard requests when closed/hidden. Keep the existing sampler, agent protocol and direct plugin-feed updates.
+
+
 ## 0.3.0 — Performance History
 
 - Add opt-in domain/group background policies sharing the Live sampler, with jitter, concurrency limits, timeouts and backoff.

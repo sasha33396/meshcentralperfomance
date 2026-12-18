@@ -1,5 +1,16 @@
 # MeshCentral Performance Monitor 0.2.0 · Disk & Network
 
+## Dashboard 0.4.0
+
+MeshCentral 1.3.2 exposes device `registerPluginTab` and `goPageStart/goPageEnd` hooks, but no global-page registration API. Overview adds a launcher in My Devices (`#p1`) through those hooks. Its plugin-owned Shadow DOM fills the native relative `#column_l` content area between navigation and footer. Flex/min-height:0/overflow-y:auto contain scrolling; no global stylesheet or MeshCentral source changes are needed.
+
+Overview never starts sampling. It reads the shared Live cache and History Worker. Schema 2 adds a `latest` table transactionally, seeded from existing raw rows, and updated within each History write transaction. Raw/aggregate/entity/settings/audit rows are retained. Devices whose old raw history has already expired may have no latest snapshot until a new measurement, although their aggregates remain readable in History.
+
+A request checks all three device permissions and native domain/node rights in bounded batches. One parameterized SQLite JSON-array query fetches latest values for authorized devices; another fetches capped five-minute CPU/RAM aggregates for only the visible page. Rights are rechecked after each asynchronous stage, including current-user existence, and final rows/groups/statistics are recomputed. Cancellation invalidates later stages. Requests are limited to one in flight per socket, 20 per 30 seconds, 5000 domain inventory nodes and a 1 MiB result. SQL identifiers come from server code, never client input.
+
+The client refreshes every 30 seconds only when open and visible. It reuses keyed rows and canvases, preserves filters and scroll, and cancels pending requests on close. High-load duration tracks consecutive above-threshold samples with a maximum gap of 2.5 policy intervals; threshold changes reset the span. No additional collector, MeshCore module or scheduler is introduced.
+
+
 ## Persistent History architecture (0.3.0)
 
 `Monitor` owns one pending token per authenticated agent connection. Its existing tick services browser subscriptions and the background policy scheduler. Inventory discovery uses MeshCentral's native database API without writing to that database. Only enabled domain/group policies participate. The scheduler staggers initial deadlines, adds bounded jitter, reserves concurrency for due Live requests and backs off failures. Offline agents receive no requests. A server-side agent group change stops collection until inventory and policy agree.

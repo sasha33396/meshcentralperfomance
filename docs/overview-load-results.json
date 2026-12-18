@@ -1,0 +1,186 @@
+{
+  "kind": "Synthetic dashboard reads with mocked native ACL; no real agents",
+  "node": "v24.22.1",
+  "runs": [
+    {
+      "devices": 100,
+      "pageSizes": [
+        25,
+        50,
+        100
+      ],
+      "threeReadsMs": 33.18770000000001,
+      "averageReadMs": 11.062566666666669,
+      "workerOperations": 6,
+      "responseBytes": [
+        85014,
+        169589,
+        338481
+      ],
+      "returnedSparkPoints": [
+        600,
+        1200,
+        2400
+      ],
+      "mainHeapBytes": 7730960,
+      "rssBytes": 82702336,
+      "cpuMicros": {
+        "user": 31000,
+        "system": 0
+      },
+      "eventLoopMeanMs": 13.978282666666667,
+      "eventLoopMaxMs": 21.184511,
+      "worker": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797580253395,
+        "lastCleanup": null,
+        "workerHeapBytes": 7710848,
+        "workerCpuMicros": {
+          "user": 78000,
+          "system": 140000
+        },
+        "measurementsToday": 1300,
+        "databaseBytes": 2109440,
+        "walBytes": 4515552,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 300,
+      "pageSizes": [
+        25,
+        50,
+        100
+      ],
+      "threeReadsMs": 59.291999999999916,
+      "averageReadMs": 19.76399999999997,
+      "workerOperations": 6,
+      "responseBytes": [
+        85481,
+        170498,
+        340482
+      ],
+      "returnedSparkPoints": [
+        600,
+        1200,
+        2400
+      ],
+      "mainHeapBytes": 9245896,
+      "rssBytes": 93085696,
+      "cpuMicros": {
+        "user": 31000,
+        "system": 16000
+      },
+      "eventLoopMeanMs": 13.041664,
+      "eventLoopMaxMs": 18.972671,
+      "worker": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797580255373,
+        "lastCleanup": null,
+        "workerHeapBytes": 9817256,
+        "workerCpuMicros": {
+          "user": 343000,
+          "system": 390000
+        },
+        "measurementsToday": 3900,
+        "databaseBytes": 6172672,
+        "walBytes": 4585592,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 500,
+      "pageSizes": [
+        25,
+        50,
+        100
+      ],
+      "threeReadsMs": 85.28659999999945,
+      "averageReadMs": 28.428866666666483,
+      "workerOperations": 6,
+      "responseBytes": [
+        85560,
+        170655,
+        340847
+      ],
+      "returnedSparkPoints": [
+        600,
+        1200,
+        2400
+      ],
+      "mainHeapBytes": 10455896,
+      "rssBytes": 96153600,
+      "cpuMicros": {
+        "user": 63000,
+        "system": 15000
+      },
+      "eventLoopMeanMs": 14.119594666666666,
+      "eventLoopMaxMs": 18.661375,
+      "worker": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797580265659,
+        "lastCleanup": null,
+        "workerHeapBytes": 10777584,
+        "workerCpuMicros": {
+          "user": 921000,
+          "system": 781000
+        },
+        "measurementsToday": 6500,
+        "databaseBytes": 10539008,
+        "walBytes": 5079992,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    },
+    {
+      "devices": 1000,
+      "pageSizes": [
+        25,
+        50,
+        100
+      ],
+      "threeReadsMs": 90.59879999999976,
+      "averageReadMs": 30.19959999999992,
+      "workerOperations": 6,
+      "responseBytes": [
+        85616,
+        170763,
+        341085
+      ],
+      "returnedSparkPoints": [
+        600,
+        1200,
+        2400
+      ],
+      "mainHeapBytes": 7328664,
+      "rssBytes": 106139648,
+      "cpuMicros": {
+        "user": 93000,
+        "system": 63000
+      },
+      "eventLoopMeanMs": 15.439872,
+      "eventLoopMaxMs": 25.395199,
+      "worker": {
+        "status": "ready",
+        "lastError": null,
+        "lastAggregation": 1797580269746,
+        "lastCleanup": null,
+        "workerHeapBytes": 10551824,
+        "workerCpuMicros": {
+          "user": 1203000,
+          "system": 1390000
+        },
+        "measurementsToday": 13000,
+        "databaseBytes": 21483520,
+        "walBytes": 5166512,
+        "sharedBytes": 32768,
+        "backupBytes": 0
+      }
+    }
+  ]
+}

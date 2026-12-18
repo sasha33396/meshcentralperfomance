@@ -90,7 +90,7 @@ if (
     await page.locator("#idx_dlgOkButton").click();
     await row.locator("select").selectOption("install");
     await page.locator("#idx_dlgOkButton").click();
-    await row.getByText("0.3.0", { exact: true }).waitFor();
+    await row.getByText(require("../release-config.json").version, { exact: true }).waitFor();
     await row.locator("select").selectOption("reload");
     await page.locator("#idx_dlgOkButton").click();
     await page.reload();
