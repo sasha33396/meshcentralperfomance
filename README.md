@@ -1,5 +1,19 @@
 # MeshCentral Performance Monitor
 
+## Process & Service Monitor 0.5.0
+
+The existing device Performance mode selector now offers **Live, History, Processes and Services**. Processes includes executable name, PID/PPID, threads, CPU normalized across all logical processors, Working Set, separate Private Bytes, total process I/O read/write rates, start time and uptime. Search, sorting, CPU/memory TOP-10, pause, manual refresh and 3/5/10/30-second polling are available; the default is 5 seconds. Select a process for five-minute CPU/Working Set charts. Identity uses PID plus creation time, so reused PIDs do not inherit another process's history. Unavailable counters and the first rate sample remain missing.
+
+Services shows system/display names, actual state, startup configuration and associated PID. Filter state/startup, mark important services for this browser session and refresh configuration manually. State polling defaults to 30 seconds, with 15 seconds available; configuration is cached for ten minutes. Stopped automatic services are marked for review, not declared incidents. Unknown delayed-start configuration stays unknown.
+
+Ordinary viewers need explicit `performance.can_view_processes` / `performance.can_view_services` and native node/domain rights. These grants default to denied and are independent of Live/History grants. Both features are **read only**: no process termination, commands, service control or Windows configuration changes. Command lines, environment, credentials and process memory contents are not collected. Process I/O includes filesystem, network and device I/O; it is not a physical-disk-only metric.
+
+Upgrade through the permanent plugin feed. **0.5.0 changes MeshCore modules**: let MeshCentral deliver its rebuilt default core on reconnect, or use its native **Refresh Agent Cores** action when an administrator intends to update agents. An older core continues serving existing Live metrics; Processes/Services reports that a core update is required. No browser-console scripts or server shell commands are needed. SQLite schema and background collection policies are unchanged.
+
+![Processes, synthetic fixture, light theme](docs/images/processes-light.png)
+![Services, synthetic fixture, dark theme](docs/images/services-dark.png)
+
+
 ## Global Performance Dashboard 0.4.0
 
 Open **My Devices → Performance Overview** for an authorized fleet overview, fresh-only CPU/RAM means, online/offline and monitoring counts, sortable metrics, multi-group filters, 25/50/100-row server pagination and CPU/RAM sparklines for the last hour. Data refreshes every 30 seconds while the dashboard is visible. Rows retain DOM identity and scroll position. Click a computer to open its existing Performance tab.
@@ -35,7 +49,7 @@ The new permissions `performance.can_view_history`, `performance.can_manage_sett
 
 [Русский](README.ru.md) · [Architecture](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Verification](docs/VALIDATION.md)
 
-Apache-2.0 plugin **0.4.0** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
+Apache-2.0 plugin **0.5.0** for **MeshCentral 1.3.2**, Windows 10/11/Server. Live CPU, logical processors and RAM use built-in `sysinfo` over the existing MeshAgent connection. No separate agent/service, external telemetry or CDN.
 
 Open device → **Plugins → Performance**. Refresh defaults to 3 seconds (2/3/5/10 available). Viewers share one stream at the fastest requested interval. Charts show five minutes, at most 150 points, with 1/3/5-minute views, min/mean/max, fills, single-point markers, hover tooltips, pause/clear, sample count and percentage CPU bars. RU/EN and host light/dark themes are supported.
 

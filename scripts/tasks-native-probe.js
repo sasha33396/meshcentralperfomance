@@ -1,0 +1,13 @@
+// Generate a read-only standalone MeshAgent benchmark. Run from repository root.
+const fs=require('fs'),path=require('path');const source=fs.readFileSync('modules_meshcore/win-task-native.js','utf8');fs.mkdirSync('.research/native-probe',{recursive:true});const report=path.resolve('.research/tasks-native-results.json');
+const script=`
+var gm=require('_GenericMarshal'),k=gm.CreateNativeProxy('kernel32.dll');['GetCurrentProcess','GetProcessHandleCount','GetProcessTimes','GetActiveProcessorCount'].forEach(function(n){k.CreateMethod(n);});
+var h=k.GetCurrentProcess(),rows=[],index=0,timer=null,watchdog=null;
+function counters(){var c=gm.CreateVariable(8),e=gm.CreateVariable(8),a=gm.CreateVariable(8),b=gm.CreateVariable(8),v=gm.CreateVariable(4);k.GetProcessTimes(h,c,e,a,b);k.GetProcessHandleCount(h,v);function n(t){var x=t.toBuffer();return x.readUInt32LE(4)*4294967296+x.readUInt32LE(0);}return {time:Date.now(),ticks:n(a)+n(b),handles:v.toBuffer().readUInt32LE(0)};}
+var before=counters();
+function cycle(){timer=null;var at=Date.now();require('win-task-native').collect('processes',false,function(p,err){if(err){console.log('ERROR '+err);process.exit(1);return;}var processMs=Date.now()-at;require('win-task-native').collect('services',false,function(s,error){if(error){console.log('ERROR '+error);process.exit(1);return;}var current=counters();var own=p.rows.filter(function(r){return r.pid===process.pid;})[0];rows.push({processes:p.rows.length,services:s.rows.length,processMs:processMs,servicesMs:s.elapsedMs,incomplete:p.incomplete||s.incomplete,handles:current.handles,cpuPercentAllProcessors:(current.ticks-before.ticks)/100000/(current.time-before.time)*1000/k.GetActiveProcessorCount(65535).Val,own:own});console.log(JSON.stringify(rows[rows.length-1]));if(++index===6){require('fs').writeFileSync(REPORT,JSON.stringify({kind:'Local Windows MeshAgent standalone runtime, read-only native APIs',pointerSize:gm.PointerSize,runs:rows},null,2));process.exit(0);}else timer=setTimeout(cycle,2500);});});}
+watchdog=setTimeout(function(){console.log('benchmark timeout');process.exit(1);},45000);cycle();`;
+fs.writeFileSync('.research/native-probe/tasks-benchmark.js','addModule("win-task-native",'+JSON.stringify(source)+');\n'+script.replace('REPORT',JSON.stringify(report)));
+
+if(process.argv[2])require('node:child_process').execFileSync(path.resolve(process.argv[2]),[path.resolve('.research/native-probe/tasks-benchmark.js')],{stdio:'inherit',timeout:60000});
+else console.log('Probe generated: run the standalone MeshAgent executable with .research/native-probe/tasks-benchmark.js');

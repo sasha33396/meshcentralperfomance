@@ -1,5 +1,22 @@
 # MeshCentral Performance Monitor 0.2.0 · Disk & Network
 
+## Process and service telemetry (0.5.0)
+
+`win-task-native` is an ES5 MeshAgent module using `_GenericMarshal.CreateNativeProxy`, `CreateVariable`, pointer `Deref` and native buffers. The call mechanism was inspected in upstream [process-manager](https://github.com/Ylianst/MeshAgent/blob/master/modules/process-manager.js) and [service-manager](https://github.com/Ylianst/MeshAgent/blob/master/modules/service-manager.js), then exercised in a standalone real Windows MeshAgent runtime. Windows SDK compile-time assertions cover x86/x64 Toolhelp, process memory, IO_COUNTERS and SCM layouts.
+
+Processes use Toolhelp snapshot enumeration, OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION), GetProcessTimes, GetProcessMemoryInfo and GetProcessIoCounters; every process/snapshot handle closes even on partial failures. QPC provides monotonic measurement intervals. CPU is 100 × delta(kernel+user 100ns ticks) / elapsed 100ns ticks / GetActiveProcessorCount(ALL_PROCESSOR_GROUPS). Counter pairs remain two DWORDs until subtraction; unsafe or decreasing deltas are missing. PID+creation FILETIME identifies a process; first observations, protected processes and long sampling gaps have missing rates. WorkingSetSize and PrivateUsage use separate verified offsets.
+
+Services use OpenSCManagerW(CONNECT|ENUMERATE_SERVICE), EnumServicesStatusExW and OpenServiceW(SERVICE_QUERY_CONFIG). Only the startup DWORD is read from QueryServiceConfigW; command/binary-path/account fields are not extracted or transmitted. QueryServiceConfig2W(SERVICE_CONFIG_DELAYED_AUTO_START_INFO) distinguishes delayed auto-start when readable. State/PID come from the current enumeration; startup metadata is cached ten minutes and can be explicitly refreshed. Handles close in finally paths. Native buffers are GC-owned and bounded; no OS-allocated enumeration buffer or process handle is retained between samples.
+
+Collection yields between small batches and has a two-second work deadline, 2048-record cap and bounded 256-KiB SCM pages. Synchronous OS calls cannot be forcibly interrupted; the deadline is checked between calls. Agent JSON is capped conservatively at 200,000 UTF-16 code units (at most about 600 KiB UTF-8); truncated results carry `incomplete`. Native task collection is independent of CPU/RAM/disk/network collection and does not invoke PowerShell/WMI.
+
+`lib/tasks.js` shares one stream per device/kind over the existing agent connection. It uses opaque random tokens, a single pending request, 20-second viewer leases, heartbeat authorization and reauthorization before each delivery/collection. Results from replaced agents or cancelled tokens are discarded. Requests are whitelisted, size/rate-limited and interval-validated. The server retains only latest snapshots: at most 64 streams, 16 MiB and five-minute idle TTL. It writes no process/service data to SQLite. Task authorization runs independently so it cannot block the existing Live/History scheduler.
+
+The browser reuses the native Performance Shadow DOM, flex scroll viewport and existing lifecycle timer. Shared connection state survives device-card DOM reconstruction without duplicate subscriptions. Each browser retains at most 102 points for its selected PID+creation key; missing/ended processes insert gaps and expire after five minutes. Filters, sort, selection and scroll persist on refresh. Service important flags are browser-session preferences. Closing, pausing, hiding or switching sections/devices unsubscribes; paused manual refresh takes one new sample.
+
+API references: [GetProcessTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes), [PROCESS_MEMORY_COUNTERS_EX](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex), [GetProcessIoCounters](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getprocessiocounters), [EnumServicesStatusExW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-enumservicesstatusexw).
+
+
 ## Dashboard 0.4.0
 
 MeshCentral 1.3.2 exposes device `registerPluginTab` and `goPageStart/goPageEnd` hooks, but no global-page registration API. Overview adds a launcher in My Devices (`#p1`) through those hooks. Its plugin-owned Shadow DOM fills the native relative `#column_l` content area between navigation and footer. Flex/min-height:0/overflow-y:auto contain scrolling; no global stylesheet or MeshCentral source changes are needed.

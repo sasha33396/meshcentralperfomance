@@ -1,5 +1,18 @@
 # Installation, upgrade and rollback in MeshCentral 1.3.2
 
+## Process & Service Monitor upgrade (0.5.0)
+
+Use the existing **My Server → Plugins → Upgrade**, then refresh the browser. The permanent manifest and direct ZIP mechanism remain unchanged. Back up History using its existing consistent backup button as normal maintenance. SQLite stays at schema 2 and process/service lists are never persisted there. A rollback to pinned 0.4.0 can use the same schema-2 History directory; 0.3.0 still needs its pre-schema-2 backup as documented below.
+
+This release changes `performance.js` and adds `win-task-native.js` in MeshCore. The manager rebuilds the default core during installation. A Windows agent must receive this new default core on reconnect or through the native **Refresh Agent Cores** action when an administrator intends to update agents. Verify on a test endpoint before expanding scope. Old cores continue using the unchanged existing metric protocol; the new sections report **Agent MeshCore update required** after a request timeout, rather than altering the old core or Windows themselves. No shell command, repository checkout or browser-console code is required.
+
+Grant `performance.can_view_processes` and/or `performance.can_view_services` to ordinary viewers for the relevant devices/groups. Native MeshCentral domain/device visibility is also mandatory. There are no management permissions or process/service control actions in 0.5.0. Open the device **Plugins → Performance** selector. Process intervals are 3/5/10/30 seconds (default 5), services 15/30 (default 30). Pause stops the subscription; Refresh while paused obtains one sample. Service configuration refresh requests only startup metadata. Important-service flags last for the current browser session.
+
+Stopped automatic services are a review hint: trigger-start and other services may stop normally. Unknown metadata stays unavailable. I/O is total process I/O, not physical-disk-only throughput. An incomplete list is marked explicitly; protected processes retain their enumerated identity with unavailable counters. Monitoring does not enable debug privilege or read process command lines/environment/memory contents.
+
+Pinned rollback manifest: `https://raw.githubusercontent.com/sasha33396/meshcentralperfomance/plugin-feed/versions/v0.4.0/config.json`. Reinstall through Disable/Delete/Download Plugin/Install/Reload and recheck custom registration permissions. A newer agent module remains backward compatible with 0.4.0 Live requests, so a core downgrade is unnecessary for that rollback.
+
+
 ## Dashboard upgrade and schema rollback (0.4.0)
 
 Before upgrading 0.3.0, use **Performance Settings → Consistent SQLite backup** and keep the downloaded schema-1 snapshot. Then select **Upgrade** in the native manager and refresh the browser. The private History database is migrated transactionally to schema 2; policies and historical rows remain. Enable `performance.can_view_dashboard` alongside Live/History permissions for ordinary users. Open **My Devices → Performance Overview**. No agent-core upload is required.

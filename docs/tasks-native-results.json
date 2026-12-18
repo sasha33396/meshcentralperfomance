@@ -1,0 +1,150 @@
+{
+  "kind": "Local Windows MeshAgent standalone runtime, read-only native APIs",
+  "pointerSize": 8,
+  "runs": [
+    {
+      "processes": 385,
+      "services": 324,
+      "processMs": 1282,
+      "servicesMs": 392,
+      "incomplete": false,
+      "handles": 194,
+      "cpuPercentAllProcessors": 3.1094527363184077,
+      "own": {
+        "name": "Probe.exe",
+        "pid": 24020,
+        "ppid": 2128,
+        "threads": 5,
+        "created": "1dd8ed2:622356f0",
+        "start": 1797586213174,
+        "uptime": 1.457,
+        "cpu": null,
+        "workingSet": 35799040,
+        "privateBytes": 24682496,
+        "read": null,
+        "write": null,
+        "accessible": true
+      }
+    },
+    {
+      "processes": 382,
+      "services": 324,
+      "processMs": 218,
+      "servicesMs": 379,
+      "incomplete": false,
+      "handles": 194,
+      "cpuPercentAllProcessors": 2.3870777124409086,
+      "own": {
+        "name": "Probe.exe",
+        "pid": 24020,
+        "ppid": 2128,
+        "threads": 5,
+        "created": "1dd8ed2:622356f0",
+        "start": 1797586213174,
+        "uptime": 5.576,
+        "cpu": 2.0856894292369352,
+        "workingSet": 37695488,
+        "privateBytes": 26542080,
+        "read": 0,
+        "write": 90.76920396039142,
+        "accessible": true
+      }
+    },
+    {
+      "processes": 384,
+      "services": 324,
+      "processMs": 294,
+      "servicesMs": 492,
+      "incomplete": false,
+      "handles": 194,
+      "cpuPercentAllProcessors": 2.2995419519132185,
+      "own": {
+        "name": "Probe.exe",
+        "pid": 24020,
+        "ppid": 2128,
+        "threads": 5,
+        "created": "1dd8ed2:622356f0",
+        "start": 1797586213174,
+        "uptime": 9.761,
+        "cpu": 2.02317914992057,
+        "workingSet": 38100992,
+        "privateBytes": 26943488,
+        "read": 0,
+        "write": 94.90142001448956,
+        "accessible": true
+      }
+    },
+    {
+      "processes": 389,
+      "services": 324,
+      "processMs": 312,
+      "servicesMs": 402,
+      "incomplete": false,
+      "handles": 194,
+      "cpuPercentAllProcessors": 2.3041692895945536,
+      "own": {
+        "name": "Probe.exe",
+        "pid": 24020,
+        "ppid": 2128,
+        "threads": 5,
+        "created": "1dd8ed2:622356f0",
+        "start": 1797586213174,
+        "uptime": 14.051,
+        "cpu": 2.3670500940166077,
+        "workingSet": 38100992,
+        "privateBytes": 26943488,
+        "read": 0,
+        "write": 92.06004057959976,
+        "accessible": true
+      }
+    },
+    {
+      "processes": 388,
+      "services": 324,
+      "processMs": 316,
+      "servicesMs": 482,
+      "incomplete": false,
+      "handles": 194,
+      "cpuPercentAllProcessors": 2.280674654344867,
+      "own": {
+        "name": "Probe.exe",
+        "pid": 24020,
+        "ppid": 2128,
+        "threads": 5,
+        "created": "1dd8ed2:622356f0",
+        "start": 1797586213174,
+        "uptime": 18.283,
+        "cpu": 2.2459108974721578,
+        "workingSet": 38645760,
+        "privateBytes": 27488256,
+        "read": 0,
+        "write": 94.0402888445109,
+        "accessible": true
+      }
+    },
+    {
+      "processes": 380,
+      "services": 324,
+      "processMs": 428,
+      "servicesMs": 409,
+      "incomplete": false,
+      "handles": 194,
+      "cpuPercentAllProcessors": 2.3031666158381623,
+      "own": {
+        "name": "Probe.exe",
+        "pid": 24020,
+        "ppid": 2128,
+        "threads": 5,
+        "created": "1dd8ed2:622356f0",
+        "start": 1797586213174,
+        "uptime": 22.718,
+        "cpu": 2.4369465094342293,
+        "workingSet": 38653952,
+        "privateBytes": 27488256,
+        "read": 0,
+        "write": 89.29441783388113,
+        "accessible": true
+      }
+    }
+  ]
+}

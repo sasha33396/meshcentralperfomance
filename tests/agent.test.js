@@ -35,3 +35,9 @@ test('agent rejects malformed commands and reports unsupported OS and failures',
     assert.equal(f.sent.at(-1).sample.memory, 50);
     f.advance(2000); f.run(); assert.equal(f.calls(), 2);
 });
+test('new task adapter reports missing native module while preserving existing Live collection',()=>{
+    const f=fixture();f.run({op:'tasks-sample',kind:'processes',token:'a'.repeat(32)});
+    assert.equal(f.sent[0].op,'tasks-result');assert.equal(f.sent[0].status,'core-update-required');
+    f.run();f.resolve();assert.equal(f.sent.at(-1).op,'result');assert.equal(f.sent.at(-1).status,'ok');
+    const other=fixture('linux');other.run({op:'tasks-sample',kind:'services',token:'a'.repeat(32)});assert.equal(other.sent[0].status,'unsupported');
+});

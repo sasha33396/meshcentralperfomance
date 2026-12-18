@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — Process & Service Monitor
+
+- Add read-only process and service modes in the existing Performance tab, independent default-denied permissions and node/domain checks before requests and delivery.
+- Read Toolhelp/process-time/memory/I/O and SCM APIs through MeshAgent GenericMarshal, with least-read rights, bounded batches, deadlines, record/message caps and deterministic handle cleanup.
+- Normalize process CPU by actual monotonic elapsed time and total logical processors, calculate lossless 64-bit counter deltas and identify reused PIDs by creation time.
+- Share per-device/kind streams across viewers with heartbeat leases, agent/token validation, bounded temporary cache, disconnect/revocation cleanup and old-core status.
+- Add search/sort/TOP-10, pause/manual refresh, selected-process charts, service filters and important flags, RU/EN and native scrolling. Preserve Live, History, Overview and SQLite schema 2.
+
+
 ## 0.4.0 → Global Performance Dashboard
 
 - Add an authorized fleet overview through native My Devices page hooks, with counters, searchable/filterable/sortable rows and server pagination.

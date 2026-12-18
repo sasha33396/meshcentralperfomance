@@ -32,6 +32,7 @@ if (!repo || conf.configUrl !== `https://raw.githubusercontent.com/${repo[1]}/${
 const obj = {};
 require('../views/client').attach(obj);
 require('../views/history-client').attach(obj);
+require('../views/tasks-client').attach(obj);
 require('../views/overview-client').attach(obj);
 for (const fn of Object.values(obj)) new vm.Script('(' + fn.toString() + ')');
 const agent = fs.readFileSync(path.join(root, 'modules_meshcore/performance.js'), 'utf8');

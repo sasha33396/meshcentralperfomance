@@ -4,6 +4,8 @@
 #include <netioapi.h>
 #include <pdh.h>
 #include <pdhmsg.h>
+#include <psapi.h>
+#include <tlhelp32.h>
 #include <stddef.h>
 #define CHECK(name, expression) typedef char check_##name[(expression) ? 1 : -1]
 #define OFFSET(field, expected) CHECK(field, offsetof(MIB_IF_ROW2, field) == expected)
@@ -21,6 +23,18 @@ OFFSET(InOctets, 1208);
 OFFSET(OutOctets, 1280);
 CHECK(pdh_path, offsetof(PDH_COUNTER_INFO_W, szFullPath) == 24 + 2 * sizeof(void *));
 CHECK(pdh_double, offsetof(PDH_FMT_COUNTERVALUE, doubleValue) == 8);
+CHECK(process_entry_size, sizeof(PROCESSENTRY32W) == (sizeof(void*) == 8 ? 568 : 556));
+CHECK(process_name, offsetof(PROCESSENTRY32W, szExeFile) == (sizeof(void*) == 8 ? 44 : 36));
+CHECK(process_threads, offsetof(PROCESSENTRY32W, cntThreads) == (sizeof(void*) == 8 ? 28 : 20));
+CHECK(process_parent, offsetof(PROCESSENTRY32W, th32ParentProcessID) == (sizeof(void*) == 8 ? 32 : 24));
+CHECK(process_memory, sizeof(PROCESS_MEMORY_COUNTERS_EX) == (sizeof(void*) == 8 ? 80 : 44));
+CHECK(process_working_set, offsetof(PROCESS_MEMORY_COUNTERS_EX, WorkingSetSize) == (sizeof(void*) == 8 ? 16 : 12));
+CHECK(process_private, offsetof(PROCESS_MEMORY_COUNTERS_EX, PrivateUsage) == (sizeof(void*) == 8 ? 72 : 40));
+CHECK(process_io, offsetof(IO_COUNTERS, ReadTransferCount) == 24);
+CHECK(service_entry, sizeof(ENUM_SERVICE_STATUS_PROCESSW) == (sizeof(void*) == 8 ? 56 : 44));
+CHECK(service_status, offsetof(ENUM_SERVICE_STATUS_PROCESSW, ServiceStatusProcess) == 2*sizeof(void*));
+CHECK(service_pid, offsetof(SERVICE_STATUS_PROCESS, dwProcessId) == 28);
+CHECK(service_start, offsetof(QUERY_SERVICE_CONFIGW, dwStartType) == 4);
 
 #ifdef RUN_PROBE
 #include <stdio.h>

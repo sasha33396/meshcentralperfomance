@@ -7,6 +7,16 @@ function send(token, status, sample) {
         op: 'result', token: token, status: status, sample: sample }));
 }
 module.exports.consoleaction = function (command) {
+    if (command && command.op === 'tasks-sample' && typeof command.token === 'string' && /^[a-f0-9]{32}$/.test(command.token) &&
+        (command.kind === 'processes' || command.kind === 'services')) {
+        var tasksSend = function (data, error) {
+            if (data) { while (JSON.stringify(data).length > 200000 && data.rows.length) { data.rows.length = Math.floor(data.rows.length * 0.8); data.incomplete = true; } }
+            require('MeshAgent').SendCommand(JSON.stringify({action:'plugin',plugin:'performance',op:'tasks-result',kind:command.kind,token:command.token,status:error || 'ok',data:data}));
+        };
+        if (process.platform !== 'win32') { tasksSend(null, 'unsupported'); return; }
+        try { require('win-task-native').collect(command.kind, command.refreshConfig === true, tasksSend); } catch (_) { tasksSend(null, 'core-update-required'); }
+        return;
+    }
     if (!command || command.op !== 'sample' || typeof command.token !== 'string' ||
         !/^[a-f0-9]{32}$/.test(command.token)) return;
     var token = command.token;

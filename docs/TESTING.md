@@ -1,5 +1,14 @@
 # Verification and acceptance
 
+## Process and service verification (0.5.0)
+
+Run `npm test`, `npm run check`, `npm run build`. `tests/task-native.test.js` checks x86/x64 layouts, exact high/low DWORD deltas above JavaScript's safe integer range, PID reuse, missing first samples, protected-process failures, record truncation and balanced handles. `tests/tasks.test.js` checks independent grants, default deny/domain isolation, malformed payloads/commands, two viewers sharing a stream, token binding, disconnect/reconnect, lease expiry, cancellation and old-core timeout. Existing tests remain intact.
+
+Compile `scripts/windows-abi.c` against the Windows SDK for x64 and x86. Run `node scripts/tasks-native-probe.js <standalone-MeshAgent.exe>` from the repository root to reproduce the six-cycle read-only probe. It writes only under `.research`. Native runtime probes load `win-task-native` into a standalone MeshAgent executable using `addModule`, call both collectors, and compare independent process counters while keeping returned timer objects reachable. They must not install a service or connect to production. Six local read-only cycles on Windows 11 and their CPU/handle/memory observations are recorded in VALIDATION.md and tasks-native-results.json.
+
+`node scripts/tasks-browser.js <path-to-playwright-core>` targets only an isolated loopback MeshCentral on ports 49100–49999, with the candidate feed at 49173 and a controlled synthetic transport for the existing `Synthetic PC 000`. It replaces only that fixture's plugin registration and checks real native loader/DOM behavior. The transport fixture supplies 500 processes and 120 services; screenshots are synthetic. Test search, TOP-10, pause, one-shot refresh, selected history, card refresh/scroll, both themes, three resolutions, service filters/important flags/config refresh, two sessions and final-view cleanup. This browser fixture does not establish a real Windows-agent network round trip.
+
+
 ## Dashboard checks (0.4.0)
 
 Run `npm test`, `npm run check`, `npm run build`, then `node scripts/overview-load.js` using Node with built-in SQLite. For the native browser acceptance use `node scripts/overview-browser.js <path-to-playwright-core>` with `FIXTURE_URL` pointing to an isolated loopback MeshCentral on ports 49100–49999 and `scripts/history-feed.js` running on 49173. The browser test replaces only the local test plugin registration, creates 55 synthetic agentless nodes and seeds its private SQLite directory. Do not point it at production. Use the existing fixture account and `.research/scroll-data` setup described by the History fixture.

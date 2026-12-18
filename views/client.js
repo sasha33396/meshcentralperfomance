@@ -47,6 +47,7 @@ module.exports.attach = function (obj) {
             s.node = previous.node; s.data = previous.data.slice(-150); s.cutoff = previous.cutoff;
             s.interval = previous.interval; s.period = previous.period; s.paused = previous.paused; s.cutoffs = previous.cutoffs || {};
             s.scrollTop = previous.scrollTop || 0; s.historyMode=previous.historyMode; s.historyUI=previous.historyUI;
+            s.taskUI=previous.taskUI;
             s.status = previous.status; s.accumulated = previous.accumulated; s.collapsed = previous.collapsed || {};
             s.diskId = previous.diskId; s.interfaceId = previous.interfaceId; s.showInterfaces = previous.showInterfaces;
         }
@@ -206,6 +207,7 @@ module.exports.attach = function (obj) {
             checkbox.onchange = function () { s.showInterfaces = checkbox.checked; draw(); };
             s.netPanel.list = add('table', interfaces);
             if(api.historyMount)api.historyMount(s,stop,sync);
+            if(api.tasksMount)api.tasksMount(s,stop,sync);
             fitViewport();
             draw();
             s.viewport.scrollTop = s.scrollTop || 0;
@@ -484,6 +486,7 @@ module.exports.attach = function (obj) {
             var tab = document.getElementById('p19ph-meshPerformance');
             var visible = !!(host && tab && tab.classList.contains('on') && host.getClientRects().length &&
                 typeof xxcurrentView !== 'undefined' && xxcurrentView === 19 && !document.hidden);
+            if(s.taskSync&&s.taskSync(visible,node))return;
             if (s.historyMode) {
                 stop('tab-switch');
                 if (!visible && s.historyWatching) {
@@ -518,6 +521,7 @@ module.exports.attach = function (obj) {
             s.refreshTimer = setTimeout(function () { s.refreshTimer = null; sync(); }, 0);
         };
         api.accept = function (message) {
+            if(message.op==='tasks-data'){if(s.taskAccept)s.taskAccept(message);return;}
             if(message.op==='dashboard-result'){if(api.overviewReceive)api.overviewReceive(message);return;}
             if(message.op && message.op.startsWith('history-')){if(s.historyAccept)s.historyAccept(message);return;}
             if (message.nodeid !== s.node || !s.active) return;
@@ -541,6 +545,7 @@ module.exports.attach = function (obj) {
         window.addEventListener('pagehide', hide);
         window.addEventListener('resize', fitViewport);
         window.__meshPerformanceCleanup = function () {
+            if(s.taskClose)s.taskClose();
             if(window.__performanceOverviewCleanup)window.__performanceOverviewCleanup();
             stop('bootstrap'); s.disposed = true; clearInterval(timer); clearTimeout(s.refreshTimer);
             document.removeEventListener('visibilitychange', sync); window.removeEventListener('pagehide', hide); window.removeEventListener('resize', fitViewport);
